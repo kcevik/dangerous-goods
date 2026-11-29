@@ -333,6 +333,16 @@ export function unitHint(entry: Entry): string | null {
   return null
 }
 
+/** a unit that contradicts 1.1.3.6.3 where class and code leave no choice (class 1, class 2 with a known gas group) */
+export function unitWarning(entry: Entry, unit: Unit): string | null {
+  const hazardClass = (entry.hazardClass ?? '').trim()
+  const definite = hazardClass === '1'
+    || (hazardClass === '2' && (PRESSURE_CHEMICALS.has(entry.unNumber) || '123456789'.includes(gasGroup(entry) || '0')))
+  if (!definite || unit === suggestUnit(entry)) return null
+  const hint = unitHint(entry)
+  return `Einheit prüfen: ${hint ?? 'Für diesen Stoff gilt eine andere Einheit.'} Mit „${UNIT_LABELS[unit]}" ergeben sich falsche Punkte.`
+}
+
 const NUMBER_FORMAT = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 })
 
 export function formatPoints(value: number): string {

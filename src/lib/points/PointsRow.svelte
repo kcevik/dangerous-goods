@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { variantLabel } from '$lib/multimodal/variants'
-  import { formatPoints, type Unit, UNIT_LABELS, UNITS, unitHint } from './points'
+  import { formatPoints, type Unit, UNIT_LABELS, UNITS, unitHint, unitWarning } from './points'
   import type { PointsCalculatorState, PointsRowState } from './pointsCalculator.svelte'
 
   interface Props {
@@ -15,6 +15,7 @@
   const result = $derived(row.result)
   const entry = $derived(result.entry)
   const hint = $derived(entry ? unitHint(entry) : null)
+  const unitProblem = $derived(entry ? unitWarning(entry, row.unit) : null)
   const name = $derived(entry ? entry.name ?? entry.nameEn ?? '' : '')
   const isProblem = $derived(['lookupFailed', 'forbidden', 'category0'].includes(result.status))
   const isWarning = $derived(['noCategory', 'needsVariant', 'notFound', 'invalidUn', 'invalidQuantity', 'needsQuantity', 'notSubject'].includes(result.status))
@@ -127,7 +128,9 @@
     </p>
   {/if}
 
-  {#if hint}
+  {#if unitProblem}
+    <p class="mt-1 text-sm font-medium text-amber-800 wrap-anywhere" role="status" data-testid="unit-warning">{unitProblem}</p>
+  {:else if hint}
     <p class="mt-1 text-xs text-[#5a7a99]">Menge: {hint}</p>
   {/if}
 

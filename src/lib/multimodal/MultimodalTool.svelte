@@ -475,7 +475,7 @@
                                   rel="noopener"
                                   aria-label={tool.L('openSection').replace('{section}', section)}
                                   title={tool.L('openSection').replace('{section}', section)}
-                                  class="ml-1.5 inline-flex min-h-11 lg:min-h-0 items-center align-middle font-mono text-[11px] text-[#3d5a78] underline decoration-[#b0c4d8] underline-offset-2 hover:text-orange-600"
+                                  class="ml-1.5 inline-flex min-h-11 min-w-11 lg:min-h-0 lg:min-w-0 items-center justify-center align-middle font-mono text-[11px] text-[#3d5a78] underline decoration-[#b0c4d8] underline-offset-2 hover:text-orange-600"
                                 >{section}&nbsp;↗</a>
                               {/each}
                             {/if}

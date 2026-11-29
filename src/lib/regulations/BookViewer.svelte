@@ -203,12 +203,12 @@
       {#if viewer.isOverloaded}
         <div class="mb-4 flex items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">
           <span>{t('tooManySections')}</span>
-          <button type="button" class="underline" onclick={() => viewer.reset()}>{t('resetView')}</button>
+          <button type="button" class="inline-flex min-h-11 items-center underline" onclick={() => viewer.reset()}>{t('resetView')}</button>
         </div>
       {/if}
 
       {#if !atStart}
-        <button type="button" class="mb-4 text-sm text-[#3d5a78] underline hover:text-orange-600" disabled={viewer.isLoading} onclick={() => viewer.loadAdjacent(-1)}>
+        <button type="button" class="mb-4 inline-flex min-h-11 items-center text-sm text-[#3d5a78] underline hover:text-orange-600" disabled={viewer.isLoading} onclick={() => viewer.loadAdjacent(-1)}>
           {t('loadPrevious')}
         </button>
       {/if}
@@ -218,7 +218,7 @@
         {#if viewer.windows[i + 1] && viewer.windows[i + 1]!.lineStart > bookWindow.lineEnd + 1}
           <div class="my-6 flex items-center gap-3 text-xs text-[#5a7a99]">
             <span class="h-px flex-1 bg-[#c8d6e5]"></span>
-            <button type="button" class="underline hover:text-orange-600" disabled={viewer.isLoading} onclick={() => viewer.loadGapAfter(i)}>{t('loadGap')}</button>
+            <button type="button" class="inline-flex min-h-11 items-center underline hover:text-orange-600" disabled={viewer.isLoading} onclick={() => viewer.loadGapAfter(i)}>{t('loadGap')}</button>
             <span class="h-px flex-1 bg-[#c8d6e5]"></span>
           </div>
         {/if}
@@ -226,7 +226,7 @@
 
       {#if !atEnd}
         <div {@attach readAhead}>
-          <button type="button" class="mt-4 text-sm text-[#3d5a78] underline hover:text-orange-600" disabled={viewer.isLoading} onclick={() => viewer.loadAdjacent(1)}>
+          <button type="button" class="mt-4 inline-flex min-h-11 items-center text-sm text-[#3d5a78] underline hover:text-orange-600" disabled={viewer.isLoading} onclick={() => viewer.loadAdjacent(1)}>
             {t('loadNext')}
           </button>
         </div>
@@ -287,6 +287,8 @@
   }
   .book-content :global(.book-window th) { background: #f4f7fa; font-weight: 600; }
   .book-content :global(.book-window:has(.book-table-scroll)) { max-width: none; }
+
+  .book-content :global(.book-figure) { display: block; max-width: 100%; height: auto; margin: 0.5rem 0; }
 
   .book-content :global(.book-figure-missing) {
     display: inline-block;

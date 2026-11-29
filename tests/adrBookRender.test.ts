@@ -156,8 +156,8 @@ describe('renderSlice', () => {
       expect(out).toContain('Text.')
     })
 
-    it('leaves no img element in the output', () => {
-      expect(html).not.toContain('<img')
+    it('leaves no img element with a foreign src in the output', () => {
+      expect(html).not.toContain('abc_img.jpg')
     })
   })
 
@@ -169,6 +169,18 @@ describe('renderSlice', () => {
       )
       expect(html).not.toContain('abc_img.jpg')
     })
+
+    it('serves a converter figure from /book-images', () => {
+      const out = renderSlice('<img alt="Fig" src="images/p0212-fig1.png">')
+      expect(out).toContain('<img class="book-figure" src="/book-images/p0212-fig1.png" alt="Fig" loading="lazy">')
+    })
+
+    it.each(['images/../x.png', 'http://evil/p0212-fig1.png', 'images/p0212-fig1.png?x=1', 'images/a.jpg', '//evil/p1.png'])(
+      'keeps a placeholder for src %s', (src) => {
+        const out = renderSlice(`<img alt="A" src="${src}">`)
+        expect(out).not.toContain('<img')
+        expect(out).toContain('book-figure-missing')
+      })
 
     it('escapes a hostile alt text instead of re-emitting markup', () => {
       const out = renderSlice('<img alt="&quot;x&quot; <b>bold</b>" src="a.jpg">')

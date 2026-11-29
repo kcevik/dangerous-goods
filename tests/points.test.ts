@@ -15,6 +15,7 @@ import {
   type RowInput,
   suggestUnit,
   unitHint,
+  unitWarning,
 } from '$lib/points/points'
 
 function entry(over: Partial<Entry> = {}): Entry {
@@ -368,5 +369,26 @@ describe('formatPoints', () => {
     expect(formatPoints(1750)).toBe('1.750')
     expect(formatPoints(999.9)).toBe('999,9')
     expect(formatPoints(0.30000000000000004)).toBe('0,3')
+  })
+})
+
+describe('unit warning (T4)', () => {
+  const lpg = entry({ unNumber: '1965', hazardClass: '2', classificationCode: '2F' })
+
+  it('warns when litres are chosen for a liquefied gas (UN 1965: kg only)', () => {
+    expect(unitWarning(lpg, 'l')).toMatch(/kg/)
+    expect(unitWarning(lpg, 'lw')).toMatch(/kg/)
+  })
+
+  it('warns for compressed gas in kg and for class 1 in litres', () => {
+    expect(unitWarning(entry({ hazardClass: '2', classificationCode: '1A' }), 'kg')).toMatch(/Fassungsraum/)
+    expect(unitWarning(entry({ hazardClass: '1', classificationCode: '1.4S' }), 'l')).toMatch(/kg/)
+  })
+
+  it('stays silent for the matching unit and where the unit is the user\'s choice', () => {
+    expect(unitWarning(lpg, 'kg')).toBeNull()
+    expect(unitWarning(entry({ hazardClass: '3', classificationCode: 'F1' }), 'kg')).toBeNull()
+    expect(unitWarning(entry({ hazardClass: '8', classificationCode: 'C1' }), 'l')).toBeNull()
+    expect(unitWarning(entry({ hazardClass: '2', classificationCode: '' }), 'l')).toBeNull()
   })
 })

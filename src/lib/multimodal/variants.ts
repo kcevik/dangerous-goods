@@ -110,7 +110,15 @@ export function matchVariant(chosen: Variant, candidates: readonly Variant[]): V
   const sameSpec = samePg.filter(c => c.matchSpecs.some(s => chosen.matchSpecs.includes(s)))
   if (sameSpec.length === 1) return sameSpec[0]!
   if (samePg.length === 1) return samePg[0]!
-  return null
+  // identical data, only the name tells them apart (UN 3481 "contained in" / "packed with"): exactly one name match
+  const pool = sameSpec.length > 1 ? sameSpec : samePg
+  const chosenNames = allNames(chosen)
+  const sameName = pool.filter(c => allNames(c).some(n => chosenNames.includes(n)))
+  return sameName.length === 1 ? sameName[0]! : null
+}
+
+function allNames(v: Variant): string[] {
+  return [...v.names.de, ...v.names.en, ...v.names.fr].map(normalizeSpec).filter(Boolean)
 }
 
 const NAME_ORDER: Record<Lang, (keyof VariantNames)[]> = {

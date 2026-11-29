@@ -88,8 +88,14 @@ def real_table(t):
     # 2-row "tables" are boxed paragraphs (SV 365, 668): rejecting one falls back to plain text, never loses it
     if t.row_count < 3 or t.col_count < 2:
         return False
-    cells = [c for r in t.extract() for c in r]
-    return t.col_count >= 15 or sum(1 for c in cells if (c or "").strip()) / len(cells) >= 0.5
+    rows = t.extract()
+    cells = [c for r in rows for c in r]
+    if t.col_count >= 15:
+        return True
+    # a column without any text means a boxed paragraph (SV 668: 2 columns, the second empty at exactly 50 %)
+    if any(not any((r[i] or "").strip() for r in rows) for i in range(t.col_count)):
+        return False
+    return sum(1 for c in cells if (c or "").strip()) / len(cells) >= 0.5
 
 
 def table_md(rows, prev):
@@ -103,6 +109,53 @@ def table_md(rows, prev):
             n += 1
         rows = rows[n:]
     return rows, cont
+
+
+def drawing_clusters(rects, pad=4):
+    """Union boxes of drawings that lie within `pad` pt of each other. Zero-width rules count (Rect.intersects
+    ignores them), so the boxes and arrows of a Word flow chart still join up."""
+    boxes = [pymupdf.Rect(r.x0 - pad, r.y0 - pad, r.x1 + pad, r.y1 + pad) for r in rects]
+    groups = []
+    for b in boxes:
+        hit = [g for g in groups if g[0].x0 <= b.x1 and b.x0 <= g[0].x1 and g[0].y0 <= b.y1 and b.y0 <= g[0].y1]
+        merged = pymupdf.Rect(b)
+        n = 1
+        for g in hit:
+            merged |= g[0]; n += g[1]; groups.remove(g)
+        groups.append((merged, n))
+    return [(pymupdf.Rect(g.x0 + pad, g.y0 + pad, g.x1 - pad, g.y1 - pad), n) for g, n in groups]
+
+
+CAPTION_RE = re.compile(r"(Abbildung|Abb\.)\s*\d")  # «Abbildung 2.2.8.1.6.1:», «Abb. 1:»; not "Abbildung und Tabelle B.2" in a cell
+
+
+def find_figures(page, tabs):
+    """Vector figures (flow charts, technical drawings) are not raster images and would be lost. A figure is
+    anchored by its caption («Abbildung …:» / «Abb. 1:») to keep rules of borderless tables out: drawings near a
+    caption that form a cluster, or a "table" next to a caption (find_tables fires on flow charts).
+    Returns (figure rects, tables that are really tables)."""
+    caps = [l["bbox"] for b in page.get_text("dict")["blocks"] for l in b.get("lines", [])
+            if CAPTION_RE.match("".join(s["text"] for s in l["spans"]).strip())]
+    if not caps:
+        return [], tabs
+    near = lambda r: any(c[3] > r.y0 - 120 and c[1] < r.y1 + 120 for c in caps)
+    figs = [pymupdf.Rect(t.bbox) for t in tabs if t.col_count <= 6 and near(pymupdf.Rect(t.bbox))]
+    keep = [t for t in tabs if pymupdf.Rect(t.bbox) not in figs]
+    tab_boxes = [pymupdf.Rect(t.bbox) + (-1, -1, 1, 1) for t in keep]
+    rects = [d["rect"] for d in page.get_drawings()
+             if 50 < d["rect"].y0 < page.rect.height - FOOT_MARGIN and not any(tb.intersects(d["rect"]) or tb.contains(d["rect"]) for tb in tab_boxes)]
+    for u, n in drawing_clusters(rects):
+        if u.width >= 50 and u.height >= 40 and 3 <= n <= 150 and u.height <= 620:
+            figs.append(u)
+    merged = []
+    for f in sorted(figs, key=lambda r: r.y0):
+        for i, m in enumerate(merged):
+            if f.intersects(m):
+                merged[i] = m | f
+                break
+        else:
+            merged.append(pymupdf.Rect(f))
+    return merged, keep
 
 
 def convert(pdf, out_md):
@@ -125,8 +178,8 @@ def convert(pdf, out_md):
 
     for pno, page in enumerate(doc, 1):
         pages.append([len(md) + 1, pno])
-        tabs = [t for t in page.find_tables().tables if real_table(t)]
-        boxes = [t.bbox for t in tabs]
+        figs, tabs = find_figures(page, [t for t in page.find_tables().tables if real_table(t)])
+        boxes = [t.bbox for t in tabs] + [tuple(f) for f in figs]
         # images → file; inside a table they go into the cell, else a block of their own
         imgs = []
         for k, info in enumerate(page.get_image_info(xrefs=True), 1):
@@ -135,6 +188,15 @@ def convert(pdf, out_md):
             pix = pymupdf.Pixmap(doc, info["xref"])
             if pix.colorspace is None or pix.n - pix.alpha > 3:
                 pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+            # Word exports placeholders as a flat black RGB image plus an /SMask; PyMuPDF ignores the mask, so
+            # the PNG becomes a solid black rectangle although the PDF shows nothing (178 of 290 in the ADR).
+            # Apply the mask and drop images that stay fully transparent.
+            smask = doc.xref_get_key(info["xref"], "SMask")
+            if smask[0] == "xref":
+                mask = pymupdf.Pixmap(doc, int(smask[1].split()[0]))
+                if not any(mask.samples):
+                    continue
+                pix = pymupdf.Pixmap(pymupdf.Pixmap(pix, 0) if pix.alpha else pix, mask)
             name = f"p{pno:04d}-{k}.png"
             pix.save(img_dir / name)
             imgs.append((info["bbox"], name))
@@ -155,6 +217,11 @@ def convert(pdf, out_md):
         for bbox, name in imgs:
             if not any(b[0] <= (bbox[0] + bbox[2]) / 2 <= b[2] and b[1] <= (bbox[1] + bbox[3]) / 2 <= b[3] for b in boxes):
                 items.append((bbox[1], "img", name))
+        for k, f in enumerate(figs, 1):  # the PNG carries the figure's text, so the lines inside were skipped above
+            name = f"p{pno:04d}-fig{k}.png"
+            page.get_pixmap(clip=(f + (-1, -1, 1, 1)) & page.rect, dpi=150).save(img_dir / name)
+            items.append((f.y0, "img", name))
+            stats["images"] += 1
         items.sort(key=lambda i: i[0])
 
         last_y = None

@@ -15,8 +15,8 @@ import { getBookLabel } from '$lib/regulations/bookTypes'
  *   2. `sanitize-html` with a closed allowlist — widening it is a security
  *      change, not a formatting one;
  *   3. post-processing that sanitisation cannot express: scroll containers
- *      around wide tables, stable heading anchors, and placeholders for the
- *      57 referenced image files that do not exist.
+ *      around wide tables, stable heading anchors, and figure images served from
+ *      `static/book-images/` (placeholders for any other `<img>`).
  *
  * Pure and synchronous: no file reads, no environment access, no network.
  * Every class name it emits is `book-`-prefixed, never a Tailwind utility —
@@ -32,11 +32,9 @@ const ALLOWED_TAGS = [
   'table', 'thead', 'tbody', 'tr', 'th', 'td',
   'br', 'b', 'strong', 'i', 'em', 'u', 'sup', 'sub',
   'blockquote', 'code', 'pre', 'a', 'span', 'div', 'hr',
-  // `img` is NOT part of the rendered output: it is admitted here stripped
-  // down to its `alt` text only, so step 3 can build the placeholder from an
-  // already-escaped attribute value. Every `<img>` is replaced below, and a
-  // test asserts the output contains none. Even a leaked one would be inert —
-  // no `src`, no handlers, nothing to fetch.
+  // `img` is admitted with `alt` and `src` only; step 3 rewrites every one:
+  // a converter figure (`images/p0212-fig1.png`) becomes `/book-images/…`,
+  // anything else a placeholder. No other `src` survives, no handlers.
   'img',
 ]
 
@@ -44,7 +42,7 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: ALLOWED_TAGS,
   allowedAttributes: {
     a: ['href', 'title'],
-    img: ['alt'],
+    img: ['alt', 'src'],
     th: ['colspan', 'rowspan'],
     td: ['colspan', 'rowspan'],
     '*': ['id', 'class'],
@@ -101,6 +99,10 @@ function wrapTables(html: string): string {
 
 const IMG_TAG = /<img\b[^>]*>/gi
 const ALT_ATTRIBUTE = /\balt="([^"]*)"/i
+const SRC_ATTRIBUTE = /\bsrc="([^"]*)"/i
+// Only the converter's own file names: `images/p0212-fig1.png`, `images/p0931-3.png`
+const FIGURE_FILE = /^images\/(p\d{4}-(?:fig)?\d+\.png)$/
+const BOOK_IMAGE_BASE = '/book-images'
 
 /**
  * The 57 `*_img.jpg` files the document references are not in the repository,
@@ -114,6 +116,10 @@ const ALT_ATTRIBUTE = /\balt="([^"]*)"/i
 function replaceImages(html: string): string {
   return html.replace(IMG_TAG, (tag) => {
     const alt = tag.match(ALT_ATTRIBUTE)?.[1]?.trim() ?? ''
+    const file = tag.match(SRC_ATTRIBUTE)?.[1]?.match(FIGURE_FILE)?.[1]
+    if (file) {
+      return `<img class="book-figure" src="${BOOK_IMAGE_BASE}/${file}" alt="${alt}" loading="lazy">`
+    }
     const label = alt.length > 0 ? `Abbildung: ${alt}` : 'Abbildung'
     const ariaLabel = alt.length > 0 ? alt : 'Abbildung'
     return `<span class="book-figure-missing" role="img" aria-label="${ariaLabel}">[${label}]</span>`

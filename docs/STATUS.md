@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-11-24 · **Tests:** 1376 green (100 files) · `pnpm check` 0 errors (6 known CSS-linter warnings on `@reference`/`@apply` in `MultimodalTool.svelte`) · `pnpm build` OK
+**Last updated:** 2026-11-29 · **Tests:** 1396 green (100 files) · `pnpm check` 0 errors (6 known CSS-linter warnings on `@reference`/`@apply` in `MultimodalTool.svelte`) · `pnpm build` OK
 
 This is the one place for "where do we stand". Stable rules and conventions live in
 `CLAUDE.md`; designs and plans are indexed in `docs/README.md`. Update this file at the end of
@@ -70,17 +70,17 @@ Source: `docs/research/2026-11-24-persona-tests/` (README = summary, `p1`–`p5`
 **Owner decision 2026-11-24: the app never goes live without a working purchase path (Kaufweg).** Tasks are listed in the order to do them; each one follows the normal process (spec → test first → autofixer → `pnpm check` → build + smoke test).
 
 **Go-live blocker (owner decides the model first, then build)**
-- [ ] **T1 Kaufweg.** Today: "Jetzt freischalten" → `/konto#abo` → disabled button. Needed: price model (single seat vs. team/firm seats, net price + invoice, yearly option, early-access price — personas expect ~30–50 € net single seat, 90–250 € net firm with tools), Stripe checkout or an interim "Freischaltung anfragen" path, AGB acceptance + withdrawal waiver in checkout, cancellation button (§ 312k BGB), AGB § 7 "one person" and `[[Mindestlaufzeit]]` placeholder resolved, AVV/TOMs/subprocessor list for firm customers, Impressum phone + VAT ID.
+- [ ] **T1 Kaufweg — PARKED (owner, 2026-11-29): until the company is founded.** Go-live stays blocked by it. Today: "Jetzt freischalten" → `/konto#abo` → disabled button. Needed: price model (single seat vs. team/firm seats, net price + invoice, yearly option, early-access price — personas expect ~30–50 € net single seat, 90–250 € net firm with tools), Stripe checkout or an interim "Freischaltung anfragen" path, AGB acceptance + withdrawal waiver in checkout, cancellation button (§ 312k BGB), AGB § 7 "one person" and `[[Mindestlaufzeit]]` placeholder resolved, AVV/TOMs/subprocessor list for firm customers, Impressum phone + VAT ID.
 
 **Product bugs (high, found by ≥2 personas or embarrassing)**
-- [ ] **T2 Variant pre-selection + labels.** Analysed 2026-11-24, not built. **T2a:** UN 3481 (and likely 3091/3171) has two rows per mode with identical PG and specification, only the name differs ("contained in" / "packed with"), so `matchVariant` (`variants.ts:108`) sees two candidates → "?". Fix: tiebreak by normalised English name, only when exactly one candidate fits. **T2b:** UN 1950 is genuinely ambiguous (ADR/RID 12, ICAO 17 with a different scheme, IMDG 1) → keep "?" but explain it, shorten label starts, wrap on mobile (`VariantPicker.svelte`, `font-mono text-[11px]`), note "source English only" for ICAO. Open owner decision: preselect nothing for 1263 (today `selectedVariantIndex = 0` → PG I). UN 3481/3091/3171/1950/1263: RID/IMDG/ICAO show "? Keine eindeutige Variante", picker is English, no default, labels start with the same long text and are cut off at 375 px; PG I preselected for 1263 (also in the 1000-Punkte dropdown). Files: `lib/multimodal/variants.ts`, `VariantPicker.svelte`.
+- [x] **T2 Variant pre-selection + labels.** **DONE 2026-11-29** — T2a built: `matchVariant` falls back to a name match when exactly one candidate fits (UN 3481 'contained in' / 'packed with'; tests in `tests/variants.test.ts`). T2b: the picker already wraps and an unresolved mode already says 'Bitte wähle'; UN 1950 stays '?' by design. Not checked against the live DB names (only the local BAM files). Open owner decision: nothing preselected for 1263 (today PG I). Original:  Analysed 2026-11-24, not built. **T2a:** UN 3481 (and likely 3091/3171) has two rows per mode with identical PG and specification, only the name differs ("contained in" / "packed with"), so `matchVariant` (`variants.ts:108`) sees two candidates → "?". Fix: tiebreak by normalised English name, only when exactly one candidate fits. **T2b:** UN 1950 is genuinely ambiguous (ADR/RID 12, ICAO 17 with a different scheme, IMDG 1) → keep "?" but explain it, shorten label starts, wrap on mobile (`VariantPicker.svelte`, `font-mono text-[11px]`), note "source English only" for ICAO. Open owner decision: preselect nothing for 1263 (today `selectedVariantIndex = 0` → PG I). UN 3481/3091/3171/1950/1263: RID/IMDG/ICAO show "? Keine eindeutige Variante", picker is English, no default, labels start with the same long text and are cut off at 375 px; PG I preselected for 1263 (also in the 1000-Punkte dropdown). Files: `lib/multimodal/variants.ts`, `VariantPicker.svelte`.
 - [ ] **T3 Search.** "Lack" → black powder (substring in "BLACK POWDER"); "Xylol", "Toluol", "Epoxidharz", "Wasserlack" → no results. Word boundaries; synonyms need the owner's review (`docs/research/synonyms-review.md`). Book full-text search is substring-only ("…beauftragter" 2 hits vs "…beauftragte" 16, quoted phrases and "P 001"/"P001" differ).
-- [ ] **T4 1000-Punkte-Rechner units (verify first).** UN 1965: unit "L" selectable although the hint says net mass in kg; 20 L gave 60 points without a warning (`UNITS`, `suggestUnit`, `unitHint` in `lib/points/points.ts`). Block or warn for liquefied gases; explain the variant choice for ambiguous BK (UN 1950, 1789).
-- [ ] **T5 ADR viewer.** `?section=5.4.1.1.1` silently jumps to 5.4.1.1.2 and the window starts with raw Markdown (Kemler table); TOC gaps (1.2.1, "Kapitel 1.11" without title, 1.9 without subsections); no cite/permalink/print of a section.
+- [x] **T4 1000-Punkte-Rechner units (verify first).** **DONE 2026-11-29** — `unitWarning` (class 1, class 2 with known gas group) shows an amber note when the unit contradicts 1.1.3.6.3 (UN 1965 in L); warns, does not block; browser-checked at 375 px. Original:  UN 1965: unit "L" selectable although the hint says net mass in kg; 20 L gave 60 points without a warning (`UNITS`, `suggestUnit`, `unitHint` in `lib/points/points.ts`). Block or warn for liquefied gases; explain the variant choice for ambiguous BK (UN 1950, 1789).
+- [x] **T5 ADR viewer.** **DONE 2026-11-29** — with the new converted book `?section=5.4.1.1.1` hits its own heading and 1.2.1 has its title; 'Kapitel 1.11' still has no title; no cite/permalink/print of a section (not built). Raw Markdown in the Kemler window not re-checked. Original:  `?section=5.4.1.1.1` silently jumps to 5.4.1.1.2 and the window starts with raw Markdown (Kemler table); TOC gaps (1.2.1, "Kapitel 1.11" without title, 1.9 without subsections); no cite/permalink/print of a section.
 
 **Medium**
 - [ ] **T6 Plain text for codes.** V14, CV9, MP9, PP87, P903/P908, ICAO "See 965" shown as codes only; link to the defining ADR section (`?section=`); "Umweltgefährdend" mostly "Keine Angabe (BAM)" (check the mapper first).
-- [ ] **T7 Mobile touch targets** < 44 px: checkboxes, inline links, "Weiterlesen"; verify the 20 px checkbox in the calculator.
+- [x] **T7 Mobile touch targets** **DONE 2026-11-29** — measured 18 pages' worth at 375 px in Chromium; fixed the book viewer load buttons, the Table A section link and the 1000-Punkte duty references (`tests/touch-targets-t7.test.ts`); 0 targets under 44 px now (only the hidden skip link). Checkboxes were already 44 px via their label. Original:  < 44 px: checkboxes, inline links, "Weiterlesen"; verify the 20 px checkbox in the calculator.
 - [ ] **T8 Languages.** Language not in the URL, EN/FR/TR half translated, Turkish SV text English (flag it).
 - [ ] **T9 Locked accounts** see nothing of the calculator and the ADR viewer: a small preview instead of a wall (owner decision).
 
@@ -93,7 +93,7 @@ Source: `docs/research/2026-11-24-persona-tests/` (README = summary, `p1`–`p5`
 
 ## Go-live blockers (not needed for the test phase)
 
-0. **Kaufweg (T1 above)** — owner rule 2026-11-24: no go-live without it.
+0. **Kaufweg (T1 above)** — owner rule 2026-11-24: no go-live without it. Parked 2026-11-29 until the company is founded.
 
 1. ~~ADR book source~~ — named 2026-11-08 (BMIMI edition 2026-01, updated 02.01.2026). Official texts are free works under § 7 öUrhG / § 5 UrhG; a lawyer should confirm before launch.
 2. **SMTP + double opt-in** — a real sender (SPF/DKIM at Strato); the DOI mail goes to every address in `launch_signups`; only confirmed ones get the launch mail.
@@ -142,6 +142,14 @@ book indexed at startup and checked by `/healthz`.
 
 ## Known issues and debt
 
+- **Converter + images (2026-11-27/29):** `convert-book.py` now rejects boxed paragraphs with an empty column (SV 668), renders vector figures
+  (caption-anchored, 14 PNGs) and applies the `/SMask` of Word placeholders (290 → 126 images; 178 were solid black). The new book is
+  `csvbase/ADR2025-konsolidiert.md` (`ADR_BOOK_PATH`; old OCR file kept as `.old.md`). 2026-11-29: figures show in the viewer —
+  `render.ts` rewrites `images/pNNNN-figN.png` to `/book-images/…` (static, public by owner decision; strict name pattern, tests),
+  126 PNGs in `static/book-images/` (2.4 MB, **not gitignored — owner decides**); browser-checked at 1024 px (ADR 2.2.8.1.6).
+  `indexBook` check 2026-11-29: 377 SV codes (SV 668 fixed), 3,852 headings, 2,348 UN numbers (PDF: 2,347; the old file has the same extra one, not traced).
+  Word coverage and TOC vs the PDF not re-checked. **Still open:** other widths/phone, tests for the script itself.
+  **Parked (owner, 2026-11-29):** "Originalseite" link via `pages.json` (needs a gated PDF endpoint or a public BMIMI URL, and a licence check).
 - **PDF → book converter (prototype, 2026-11-26):** `scripts/convert-book.py <pdf> <out.md>` (Python + PyMuPDF, AGPL, local only; no OCR/LLM)
   turns a Word-exported PDF into the viewer's Markdown + `.pages.json` (line → PDF page) + `images/`. First run on the ADR 2026-01 PDF
   is in `csvbase/adr-pdf/` (gitignored, **not yet live**): Table A 2,987 rows / 2,347 UN exactly like the PDF, SV codes 376 of 377

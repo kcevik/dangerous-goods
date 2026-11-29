@@ -15,5 +15,5 @@
       {href}
       target="_blank"
       rel="noopener"
-      class="underline underline-offset-2 hover:text-orange-600 print:no-underline"
+      class="inline-flex min-h-11 min-w-11 items-center justify-center -my-3 underline underline-offset-2 hover:text-orange-600 print:no-underline"
     >{ref.label ?? ref.section}</a>{:else}{ref.label ?? ref.section}{/if}{/each})</span>
