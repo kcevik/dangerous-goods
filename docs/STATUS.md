@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-11-29 · **Tests:** 1396 green (100 files) · `pnpm check` 0 errors (6 known CSS-linter warnings on `@reference`/`@apply` in `MultimodalTool.svelte`) · `pnpm build` OK
+**Last updated:** 2026-11-29 · **Tests:** 1546 green · `pnpm check` 0 errors (6 known CSS-linter warnings on `@reference`/`@apply` in `MultimodalTool.svelte`) · `pnpm build` OK
 
 This is the one place for "where do we stand". Stable rules and conventions live in
 `CLAUDE.md`; designs and plans are indexed in `docs/README.md`. Update this file at the end of
@@ -66,7 +66,7 @@ generated (`pnpm generate:demo`, run 2026-11-23); the demo tool shows no ADN tab
 
 ## Queue decided 2026-11-29 (owner)
 
-1. **Packing-instruction texts (P001–P912)** — spec `docs/superpowers/specs/2026-11-29-packing-instructions-design.md`, plan `docs/superpowers/plans/2026-11-29-packing-instructions.md`, run subagent-driven (no commits by agents, ledger in `.superpowers/sdd/`, gitignored). **Built and reviewed 2026-11-29 (not applied, not deployed):** extractor, verifier, build/import scripts, migration `20261129120000_packing_instructions` (NOT applied), gated endpoint, popup on the UN page and in the ADR comparison; 52 of 87 instructions verified, 35 link only (P001, P002, P010 and others: converter table layout; P003/P620: text lost in `convert-book.py`). **Open:** apply the migration + `pnpm import:packing` (owner's approval), browser check at 320–1280 px with the E2E accounts, deploy together with the landing/FAQ ADR-2027 change; later: repair the converter's table layout (win P001/P002 back), fix `convert-book.py` text loss (P003 PP 90, P620 sentence; also affects the ADR viewer), book link straight to the instruction heading, heading shown twice in the popup. Suffixed instructions (P110a/b, 112a–c, 114a/b, 132a/b, 801a, 903a/b) are not covered by the 87 files: their codes show the book link only.
+1. **Packing-instruction texts (P001–P912)** — spec `docs/superpowers/specs/2026-11-29-packing-instructions-design.md`, plan `docs/superpowers/plans/2026-11-29-packing-instructions.md`, run subagent-driven (no commits by agents, ledger in `.superpowers/sdd/`, gitignored). **Built, reviewed, migration applied, 87 rows imported and deployed 2026-11-29 (image `20261129-1733-7ca9d09`):** extractor, verifier, build/import scripts, migration `20261129120000_packing_instructions` (NOT applied), gated endpoint, popup on the UN page and in the ADR comparison; 52 of 87 instructions verified, 35 link only (P001, P002, P010 and others: converter table layout; P003/P620: text lost in `convert-book.py`). **Open:** browser check at 320, 768, 1280 px, the comparison page and the locked account (checked so far: UN page at 1024/375 px, P404/P208/P001 popups, Escape + focus return); later: repair the converter's table layout (win P001/P002 back), fix `convert-book.py` text loss (P003 PP 90, P620 sentence; also affects the ADR viewer), book link straight to the instruction heading, heading shown twice in the popup. Suffixed instructions (P110a/b, 112a–c, 114a/b, 132a/b, 801a, 903a/b) are not covered by the 87 files: their codes show the book link only.
 2. **"Rechtsgrundlagen" page** (must carry the information-only disclaimer, see CLAUDE.md) (login-only, outside the lock like `/konto`, linked from burger menu + footer): external links to the official sources (GGBefG, GGVSEB, GGAV, GbV, GGKontrollV, ODV on gesetze-im-internet.de, Richtlinie 2008/68/EG on EUR-Lex, RSEB as "Verwaltungsvorschrift, keine Rechtsverordnung"), official titles verbatim, "Links zuletzt geprüft: <Datum>", no "amtlich"/"rechtssicher"/"immer aktuell". Research result of 2026-11-29: all six gesetze-im-internet.de URLs resolve; EUR-Lex and RSEB URL not verified. We link out, we do not host the PDFs in `csvbase/deutscherechtsgrundlagen/`. The GGBefG PDF there is from 2023 — check for a newer version.
 3. **Bußgeldkatalog searchable** (must carry the information-only disclaimer and the catalog version, see CLAUDE.md; no fine is shown as binding) (RSEB 2025, Anlage 7, from p. 79 of `csvbase/deutscherechtsgrundlagen/RSEB_2025_mit_Bussgeldkatalog.pdf`, Verkehrsblatt B 2207, Vers. 06/25): own design first (extraction with automatic checks like the packing instructions, search by text/§/role, version shown, "kein rechtsverbindlicher Text", lawyer to see it). Not started.
 
@@ -117,7 +117,7 @@ Source: `docs/research/2026-11-24-persona-tests/` (README = summary, `p1`–`p5`
 - Book the Strato VPS; DNS `app` → VPS (apex only in Phase C; never touch MX).
 - WordPress: add a visible link to `app.gefahrgut.org` on the blog (no redirect, see Decision 2026-11-24/25; the blog stays where it is); link the app's `/impressum` and give the blog its own privacy policy.
 - Legal: found the company, fill in `src/lib/legalPages/facts.ts` (address, contact, register, VAT ID, § 18 MStV person, mail sender, log retention, minimum term; price and billing period set 2026-11-23), then have all four texts checked by a lawyer.
-- Pick the analytics tool, if any — it needs a consent banner and a new privacy section before it goes live.
+- PostHog: download and sign the data processing agreement (AVV) in the PostHog settings; have the lawyer check Datenschutz section 6a; confirm the first landing-page visit shows up in the PostHog dashboard.
 
 ## Parked (do not start without being asked — owner, 2026-09-29)
 
@@ -191,10 +191,15 @@ book indexed at startup and checked by `/healthz`.
 
 ## Supabase project state (`nmigeqhrquzmdxjeuite`, eu-central-1)
 
-- Migrations applied through `20260929120000_launch_signups` (all via `execute_sql` + a `schema_migrations` row). `20261123120000_account_page` applied 2026-11-23 (owner-approved).
+- Migrations applied through `20261129120000_packing_instructions` (all via `execute_sql` + a `schema_migrations` row). `20261123120000_account_page` applied 2026-11-23, `20261129120000_packing_instructions` applied 2026-11-29 (both owner-approved); table `packing_instructions` holds 87 rows (52 verified).
 - Auth: email provider on, confirm email on, min password 10; URL config and email templates pasted (from `supabase/templates/`); built-in mail sender only.
 - One user (the owner), activated. `launch_signups` held 1 entry on 2026-09-29 (a test submission after the verification rows were deleted).
 - For the test deployment still to do: add `https://app.gefahrgut.org/**` to redirect URLs, disable new signups, create test users with "Auto Confirm".
 
 ## Landing analytics (2026-11-29)
-Cookieless PostHog on the landing page only (owner's decision: cookie version not worth it for now). Built, tested, **off until `POSTHOG_KEY` in `src/lib/analytics/config.ts` is set**. Owner to do: PostHog EU-cloud project, sign the data processing agreement, lawyer check of Datenschutz 6a; then fill the key and deploy. Revisit a consent banner + recordings once there is real traffic.
+Cookieless PostHog (EU cloud) on the landing page only — owner's decision: the cookie version is not worth it with so little traffic. **Live since the 2026-11-29 deploy** (key set in `src/lib/analytics/config.ts`; the key is public). Events: page view, scroll depth 25/50/75/100, sections seen, `cta_click`, `faq_open`, `landing_leave` (max depth + last section). No autocapture, recordings or profiles. Privacy text: Datenschutz 6a (draft, `LEGAL_UPDATED` 29.11.2026). **Owner to-dos:** sign the AVV, lawyer check of 6a, confirm data arrives. Revisit a consent banner + recordings once there is real traffic.
+
+## Session 2026-11-29 — also done
+- Packing chip redesign (slim, orange outline + ↗, 44 px area via negative margin); boxed tables in the popup span the full width (`lib/server/packing/collapseEmptyCells.ts`).
+- Main UN fields link into the ADR text (`lib/multimodal/fieldSections.ts`: class 2.2.x, PG 2.1.1.3, labels 5.2.2.2, E-Menge 3.5.1, LQ 3.4.1, BK 1.1.3.6.3, Kemler 5.3.2.3, tunnel 8.6.3; IBC/LP/R codes → 4.1.4.2/4.1.4.3/4.1.4.1). Whole sections, not the exact paragraph: the viewer cannot find the bold `IBC 02 …` headings yet.
+- **Next candidates:** viewer jump to bold instruction headings (IBC/LP/R, P-instructions); IBC/LP/R popups need own verification sources (the owner's .txt cover P only); win P001/P002 back (converter table layout); fix `convert-book.py` text loss (P003 PP 90, P620); Rechtsgrundlagen page; searchable Bußgeldkatalog.
