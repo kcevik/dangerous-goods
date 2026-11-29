@@ -22,6 +22,7 @@
     "@supabase/ssr": "0.12.5",
     "@supabase/supabase-js": "2.115.0",
     "marked": "^18.2.1",
+    "posthog-js": "^1.455.4",
     "sanitize-html": "^2.18.2"
   },
   "devDependencies": {

@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
   import { afterNavigate } from '$app/navigation'
+  import { startLandingAnalytics } from '$lib/analytics/landing'
   import Comparison from '$lib/landing/Comparison.svelte'
   import Cta from '$lib/landing/Cta.svelte'
   import DataSource from '$lib/landing/DataSource.svelte'
@@ -25,6 +27,12 @@
   // keyword first, under ~60 characters so Google does not cut it off
   const title = 'Software für Gefahrgutbeauftragte | gefahrgut.org'
   let { data } = $props()
+  // cookieless landing-page statistics; no-op until a PostHog key is set (lib/analytics/config.ts)
+  onMount(() => {
+    let stop = () => {}
+    startLandingAnalytics().then((fn) => { stop = fn })
+    return () => stop()
+  })
   // fail-closed: without layout data the page shows the pre-launch wording
   const registrationOpen = $derived(data?.registrationOpen === true)
   const description = $derived(`Für Gefahrgutbeauftragte: ADR, RID, IMDG und ICAO in einer Plattform: ${SITE_FACTS.unNumbers} UN-Nummern, ${SITE_FACTS.entries} Einträge aus der ${DATA_SOURCE_LABEL}, multimodaler Regelwerksvergleich, Sondervorschriften im Volltext und das ADR als Lesetext. ${signupCtaLabel(registrationOpen)}.`)

@@ -82,7 +82,7 @@ export const FACT_LABELS: Record<FactKey, string> = {
 }
 
 /** date shown as "Stand:" on every legal page; change it with every content change */
-export const LEGAL_UPDATED = '24.11.2026'
+export const LEGAL_UPDATED = '29.11.2026'
 
 /** the plan price for display, or null while it is not set */
 export function planPrice(facts: LegalFacts = LEGAL_FACTS): string | null {

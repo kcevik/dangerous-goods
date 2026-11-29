@@ -124,6 +124,7 @@ deploy/                   # compose.yaml, app.env.example, Caddyfile
 scripts/packing/           # extract.ts (book → one Markdown per P-instruction), verify.ts (machine check against the owner's .txt)
 scripts/                  # build-packing-instructions.ts, import-packing-instructions.ts, import-regulations.ts, generate-demo-data.ts, convert-book.py (PDF → book Markdown), deploy.sh, remote-switch.sh (runs on the server)
 src/lib/packing/        # code.ts (PACKING_CODE), copy.ts, packingInstruction.svelte.ts (state + cache), PackingDialog.svelte (popup)
+src/lib/analytics/      # cookieless PostHog (EU cloud) on the landing page only: config.ts (POSTHOG_KEY, empty = off), landing.ts (POSTHOG_OPTIONS), landingTracker.ts (events)
 src/lib/disclaimer.ts     # INFO_DISCLAIMER — the one information-only disclaimer text
 data/packing-instructions/ # the 87 extracted .md files + _report.json (committed by the owner)
 static/book-images/       # the 126 figure PNGs of the converted ADR book (public by owner decision, see ADR book viewer)
@@ -245,7 +246,7 @@ Templates: `.env.example`, `deploy/app.env.example`, `.deploy.env.example`.
 - **Legal pages:** texts live in `lib/legalPages/*.ts`; operator and plan facts only in `LEGAL_FACTS`
   (`null` = unknown → `[[label]]` + draft banner + `noindex`; `false` = does not apply → block dropped). Bump
   `LEGAL_UPDATED` with every content change. The Datenschutzerklärung must change whenever a new service touches
-  personal data (analytics needs a consent banner first). The Widerrufsbelehrung keeps the statutory "Sie" wording.
+  personal data (cookie-based analytics would need a consent banner first; the landing page's cookieless PostHog measurement, `lib/analytics/`, is covered by Datenschutz section 6a and needs none — never extend it beyond the landing page or switch on cookies, recordings or autocapture without a banner). The Widerrufsbelehrung keeps the statutory "Sie" wording.
   All texts are drafts until a lawyer has checked them.
 - **The ADR source is OCR-corrupted** (e.g. eleven spellings of Table A's header in 300 lines). Treat its text as untrusted, keep the "kein rechtsverbindlicher Text" disclaimer prominent, and never judge the database against it.
   The original BMIMI PDF (`csvbase/`, ADR 2026-01, 1,250 pp.) is a Word export **with a text layer**, so no OCR or LLM is needed: `scripts/convert-book.py`

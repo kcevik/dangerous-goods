@@ -195,3 +195,6 @@ book indexed at startup and checked by `/healthz`.
 - Auth: email provider on, confirm email on, min password 10; URL config and email templates pasted (from `supabase/templates/`); built-in mail sender only.
 - One user (the owner), activated. `launch_signups` held 1 entry on 2026-09-29 (a test submission after the verification rows were deleted).
 - For the test deployment still to do: add `https://app.gefahrgut.org/**` to redirect URLs, disable new signups, create test users with "Auto Confirm".
+
+## Landing analytics (2026-11-29)
+Cookieless PostHog on the landing page only (owner's decision: cookie version not worth it for now). Built, tested, **off until `POSTHOG_KEY` in `src/lib/analytics/config.ts` is set**. Owner to do: PostHog EU-cloud project, sign the data processing agreement, lawyer check of Datenschutz 6a; then fill the key and deploy. Revisit a consent banner + recordings once there is real traffic.
