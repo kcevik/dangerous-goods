@@ -29,7 +29,7 @@
             {@const cell = row.cells[mode]}
             <div data-mode={mode} data-deviates={cell.deviates} data-forbidden={cell.forbidden} title={cell.applicable ? undefined : view.cellHint(cell, false, row)} class={['grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 px-3 py-2 font-mono text-[13px]', cellTone(row, cell)]}>
               <dt class="text-xs font-bold not-italic text-[#0f2744]">{mode}</dt>
-              <dd class="wrap-break-word"><ComparisonCellValue {view} {row} {cell} /></dd>
+              <dd class="wrap-break-word"><ComparisonCellValue {view} {row} {cell} {mode} /></dd>
             </div>
           {/each}
           {#if view.hasReference && row.reference}

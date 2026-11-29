@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
+  import PackingDialog from '$lib/packing/PackingDialog.svelte'
   import ComparisonCards from './ComparisonCards.svelte'
   import ComparisonLegend from './ComparisonLegend.svelte'
   import ComparisonTable from './ComparisonTable.svelte'
@@ -19,7 +20,7 @@
   let { unNumber, data, reference = [], demo = false }: Props = $props()
 
   // the page re-mounts this component per UN number ({#key}), so the data is captured once
-  const view = untrack(() => new ComparisonViewState(data, reference))
+  const view = untrack(() => new ComparisonViewState(data, reference, !demo))
 </script>
 
 <!-- lang follows the switcher, so the browser uppercases Turkish labels correctly (i → İ) -->
@@ -122,5 +123,8 @@
     <!-- ADN is empty by design (no BAM data): one note instead of an empty column -->
     <p data-testid="adn-note" class="px-1 text-xs italic text-[#5a7a99]">{view.L('noAdnData')}</p>
     <ComparisonLegend {view} />
+  {/if}
+  {#if view.packingLinks}
+    <PackingDialog packing={view.packing} lang={view.currentLang} />
   {/if}
 </div>

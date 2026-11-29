@@ -1,3 +1,4 @@
+import { PackingInstructionState } from '$lib/packing/packingInstruction.svelte'
 import { airProhibition, buildComparison, type CompareCell, type CompareRow, summarizeDeviations } from './compare'
 import { parseEms } from './ems'
 import { DATA_MODES, type Entry, type Lang, LABELS, type Modal, MODAL_DESC_I18N, MODALS } from './types'
@@ -25,7 +26,11 @@ export class ComparisonViewState {
   readonly anchorVariants: Variant[]
   readonly hasReference: boolean
 
-  constructor(data: Record<string, Entry[]>, reference: readonly Entry[] = []) {
+  /** one packing-instruction dialog state for the whole view */
+  readonly packing = new PackingInstructionState()
+
+  /** @param packingLinks ADR P-codes open the packing dialog (false for the locked demo: no request) */
+  constructor(data: Record<string, Entry[]>, reference: readonly Entry[] = [], readonly packingLinks = false) {
     const byMode: Partial<Record<Modal, Variant[]>> = {}
     for (const mode of MODALS) byMode[mode] = groupVariants(data[mode] ?? [], mode)
     this.variantsByMode = byMode

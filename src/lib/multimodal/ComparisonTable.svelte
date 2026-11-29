@@ -38,7 +38,7 @@
           {#each DATA_MODES as mode (mode)}
             {@const cell = row.cells[mode]}
             <td data-mode={mode} data-deviates={cell.deviates} data-forbidden={cell.forbidden} title={view.cellHint(cell, false, row)} class={['px-3 py-2 align-top font-mono text-[13px] wrap-break-word', cellTone(row, cell)]}>
-              <ComparisonCellValue {view} {row} {cell} />
+              <ComparisonCellValue {view} {row} {cell} {mode} />
             </td>
           {/each}
           {#if view.hasReference}

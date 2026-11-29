@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import LandingPage from '../src/routes/+page.svelte'
 import { FAQ_ITEMS, PRICE_FAQ_ANSWER } from '$lib/landing/faq'
 import { planPrice } from '$lib/legalPages/facts'
-import { DATA_SOURCE_LABEL, SITE_FACTS, SITE_STATS } from '$lib/landing/siteFacts'
+import { ADR_OUTLOOK, DATA_SOURCE_LABEL, SITE_FACTS, SITE_STATS } from '$lib/landing/siteFacts'
 
 // Persona tests 2026-11-23 §2: claims on the landing page that undermined trust.
 afterEach(() => {
@@ -80,9 +80,31 @@ describe('landing page claims', () => {
     expect(PRICE_FAQ_ANSWER).toContain('14 Tage gratis')
   })
 
+  it('never calls the BAM an "amtliche Quelle" anywhere on the page (whole page, not only the FAQ)', () => {
+    const { container } = render(LandingPage, WAITLIST)
+    expect(everything(container)).not.toMatch(/amtliche Quelle/i)
+  })
+
   it('does not call the BAM an official source and does not announce the live calculator as in progress', () => {
     const all = FAQ_ITEMS.map(i => i.answer).join(' ')
     expect(all).not.toMatch(/amtliche Quelle|in Arbeit/)
+  })
+
+  it('names ADR 2025 as the data and ADR 2027 only as a plan, without a date or a promise (owner 2026-11-29)', () => {
+    expect(ADR_OUTLOOK).toMatch(/ADR-Ausgabe 2027/)
+    expect(ADR_OUTLOOK).toMatch(/planen/)
+    expect(ADR_OUTLOOK).toMatch(/Anspruch darauf besteht nicht/)
+    expect(ADR_OUTLOOK).not.toMatch(/immer aktuell|rechtssicher|garantier|\d{1,2}\.\s?\d{1,2}\.\s?2027|Januar|Juli/)
+    const item = FAQ_ITEMS.find(i => /ADR 2027/.test(i.question))
+    expect(item?.answer).toContain(ADR_OUTLOOK)
+    expect(item?.answer).toMatch(/ADR 2025/)
+  })
+
+  it('shows the data edition and the outlook near the data source, in the FAQ and in the page JSON-LD', () => {
+    const { container } = render(LandingPage, WAITLIST)
+    const text = container.textContent ?? ''
+    expect(text).toContain('Datenstand: ADR 2025 · ADR 2027 geplant')
+    expect(everything(container)).toContain(ADR_OUTLOOK)
   })
 
   it('answers the waste question without inventing a waste tool', () => {

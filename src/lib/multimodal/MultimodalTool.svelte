@@ -2,6 +2,11 @@
   import type { SupabaseClient } from '@supabase/supabase-js'
   import { untrack } from 'svelte'
   import { resolve } from '$app/paths'
+  import { classSection, FIELD_SECTIONS, packingCodeSection } from './fieldSections'
+  import { PACKING_CODE } from '$lib/packing/code'
+  import { packingOpenLabel } from '$lib/packing/copy'
+  import PackingDialog from '$lib/packing/PackingDialog.svelte'
+  import { PackingInstructionState } from '$lib/packing/packingInstruction.svelte'
   import { formatBookLabel } from '$lib/regulations/bookTypes'
   import MultimodalSvsAccordion from './MultimodalSvsAccordion.svelte'
   import { MultimodalToolState } from './multimodalTool.svelte'
@@ -27,6 +32,7 @@
     supabase,
   }))
 
+  const packing = untrack(() => new PackingInstructionState())
 
   // only the ADR has a book, and a locked (demo) user would only meet a lock notice
   const linkToBook = $derived(tool.currentModal === 'ADR' && !demo)
@@ -37,6 +43,20 @@
     if (unNumber !== tool.currentUnNumber) tool.loadCompare(unNumber)
   })
 </script>
+
+{#snippet bookLink(section: string | null)}
+  {#if linkToBook && section}
+    <a
+      href={`${resolve('/(app)/regelwerk/[mode=bookMode]', { mode: 'adr' })}?section=${encodeURIComponent(section)}`}
+      target="_blank"
+      rel="noopener"
+      aria-label={tool.L('openSection').replace('{section}', section)}
+      title={tool.L('openSection').replace('{section}', section)}
+      class="ml-1.5 inline-flex min-h-11 min-w-11 lg:min-h-0 lg:min-w-0 items-center justify-center align-middle font-mono text-[11px] text-[#3d5a78] underline decoration-[#b0c4d8] underline-offset-2 hover:text-[#f97316] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f97316]"
+    >{section}&nbsp;↗</a>
+  {/if}
+{/snippet}
+
 
 <!-- a mode's own variant buttons: where matching found nothing, and to revise a manual pick -->
 {#snippet modePicker(mode: Modal)}
@@ -284,40 +304,40 @@
                 <tr class="even:bg-[#dce8f2]">
                   <td class="field-label">{tool.L('class')}</td>
                   <td class="field-value">
-                    <span class="badge bg-[#0f2744] text-white">{currentEntry.hazardClass}</span>
+                    <span class="badge bg-[#0f2744] text-white">{currentEntry.hazardClass}</span>{@render bookLink(classSection(currentEntry.hazardClass))}
                   </td>
                 </tr>
               {/if}
               {#if currentEntry.classificationCode}
                 <tr class="even:bg-[#dce8f2]">
                   <td class="field-label">{tool.L('classCode')}</td>
-                  <td class="field-value"><span class="mono-val">{currentEntry.classificationCode}</span></td>
+                  <td class="field-value"><span class="mono-val">{currentEntry.classificationCode}</span>{@render bookLink(classSection(currentEntry.hazardClass))}</td>
                 </tr>
               {/if}
               {#if currentEntry.packingGroup}
                 <tr class="even:bg-[#dce8f2]">
                   <td class="field-label">{tool.L('packingGroup')}</td>
                   <td class="field-value">
-                    <span class="badge bg-[#1e3a5f] text-blue-200">{tool.L('pgShort')} {currentEntry.packingGroup}</span>
+                    <span class="badge bg-[#1e3a5f] text-blue-200">{tool.L('pgShort')} {currentEntry.packingGroup}</span>{@render bookLink(FIELD_SECTIONS.packingGroup)}
                   </td>
                 </tr>
               {/if}
               {#if currentEntry.hazardLabels}
                 <tr class="even:bg-[#dce8f2]">
                   <td class="field-label">{tool.L('labels')}</td>
-                  <td class="field-value"><span class="mono-val">{currentEntry.hazardLabels}</span></td>
+                  <td class="field-value"><span class="mono-val">{currentEntry.hazardLabels}</span>{@render bookLink(FIELD_SECTIONS.labels)}</td>
                 </tr>
               {/if}
               {#if currentEntry.exceptedQty}
                 <tr class="even:bg-[#dce8f2]">
                   <td class="field-label">{tool.L('exceptedQty')}</td>
-                  <td class="field-value"><span class="mono-val">{currentEntry.exceptedQty}</span></td>
+                  <td class="field-value"><span class="mono-val">{currentEntry.exceptedQty}</span>{@render bookLink(FIELD_SECTIONS.exceptedQty)}</td>
                 </tr>
               {/if}
               {#if currentEntry.limitedQty}
                 <tr class="even:bg-[#dce8f2]">
                   <td class="field-label">{tool.L('limitedQty')}</td>
-                  <td class="field-value"><span class="mono-val">{currentEntry.limitedQty}</span></td>
+                  <td class="field-value"><span class="mono-val">{currentEntry.limitedQty}</span>{@render bookLink(FIELD_SECTIONS.limitedQty)}</td>
                 </tr>
               {/if}
               {#if currentEntry.packingInstructions}
@@ -326,9 +346,19 @@
                   <td class="field-label">{tool.L('packingInstr')}</td>
                   <td class="field-value">
                     <!-- the separator is real text, so copying or reading out never gives "P001IBC02R001" -->
-                    <span class="inline-flex flex-wrap gap-1">
+                    <span class="inline-flex flex-wrap items-center gap-1">
                       {#each codes as code, i (code)}
-                        <span class="badge bg-[#1e3a5f] text-blue-200">{code}{#if i < codes.length - 1}<span class="sr-only">, </span>{/if}</span>
+                        {#if linkToBook && PACKING_CODE.test(code)}
+                          <button
+                            type="button"
+                            aria-label={packingOpenLabel(code)}
+                            title={packingOpenLabel(code)}
+                            class="group inline-flex items-center justify-center min-h-11 min-w-11 -my-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#f97316]"
+                            onclick={() => packing.open(code)}
+                          ><span class="badge whitespace-nowrap bg-[#1e3a5f] text-white border border-[#f97316] group-hover:bg-[#f97316] group-hover:text-[#0f2744]">{code}<svg class="inline-block w-2.5 h-2.5 ml-1 align-[-1px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg></span></button>{#if i < codes.length - 1}<span class="sr-only">, </span>{/if}
+                        {:else}
+                          <span class="badge bg-[#1e3a5f] text-blue-200">{code}</span>{@render bookLink(packingCodeSection(code))}{#if i < codes.length - 1}<span class="sr-only">, </span>{/if}
+                        {/if}
                       {/each}
                     </span>
                   </td>
@@ -344,19 +374,20 @@
                         × {currentEntry.multiplier}
                       </span>
                     {/if}
+                    {@render bookLink(FIELD_SECTIONS.transportCat)}
                   </td>
                 </tr>
               {/if}
               {#if currentEntry.kemlerNumber}
                 <tr class="even:bg-[#dce8f2]">
                   <td class="field-label">{tool.L('kemler')}</td>
-                  <td class="field-value"><span class="mono-val">{currentEntry.kemlerNumber}</span></td>
+                  <td class="field-value"><span class="mono-val">{currentEntry.kemlerNumber}</span>{@render bookLink(FIELD_SECTIONS.kemler)}</td>
                 </tr>
               {/if}
               {#if currentEntry.tunnelCode}
                 <tr class="even:bg-[#dce8f2]">
                   <td class="field-label">{tool.L('tunnelCode')}</td>
-                  <td class="field-value"><span class="mono-val">{currentEntry.tunnelCode}</span></td>
+                  <td class="field-value"><span class="mono-val">{currentEntry.tunnelCode}</span>{@render bookLink(FIELD_SECTIONS.tunnelCode)}</td>
                 </tr>
               {/if}
               {#if currentEntry.ems1}
@@ -532,6 +563,9 @@
     {/if}
 
   </div>
+  {#if linkToBook}
+    <PackingDialog {packing} lang={tool.currentLang} />
+  {/if}
 </div>
 
 <style>

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DATA_SOURCE_LABEL, SITE_FACTS } from '$lib/landing/siteFacts'
+import { ADR_OUTLOOK, DATA_SOURCE_LABEL, SITE_FACTS } from '$lib/landing/siteFacts'
 
 const llms = readFileSync('static/llms.txt', 'utf8')
 
@@ -17,6 +17,10 @@ describe('static/llms.txt', () => {
     expect(llms).toContain(`${SITE_FACTS.specialProvisions} Sondervorschriften`)
     expect(llms).toContain(DATA_SOURCE_LABEL)
     expect(llms).toContain('dl-de/by-2-0')
+  })
+
+  it('states the ADR 2027 outlook with the same wording as the landing page', () => {
+    expect(llms.replace(/\s+/g, ' ')).toContain(ADR_OUTLOOK)
   })
 
   it('makes none of the claims the persona tests flagged', () => {

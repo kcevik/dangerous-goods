@@ -12,6 +12,8 @@
     "test:watch": "vitest",
     "import:regulations": "tsx scripts/import-regulations.ts",
     "generate:demo": "tsx scripts/generate-demo-data.ts",
+    "build:packing": "tsx scripts/build-packing-instructions.ts",
+    "import:packing": "tsx scripts/import-packing-instructions.ts",
     "deploy:test": "bash scripts/deploy.sh deploy",
     "deploy:rollback": "bash scripts/deploy.sh rollback"
   },

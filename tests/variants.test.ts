@@ -116,25 +116,25 @@ describe('matchVariant', () => {
       e({ sequenceNumber: 2, name: 'LITHIUM-IONEN-BATTERIEN, MIT AUSRÜSTUNGEN VERPACKT', nameEn: 'LITHIUM ION BATTERIES PACKED WITH EQUIPMENT', specificationEn: '(including polymer)', limitedQty: '1' }),
     ]
     const icao = groupVariants([
-      e({ sequenceNumber: 1, name: 'Lithium ion batteries contained in equipment', specification: '(including polymer)', packingInstruction: '967' }),
-      e({ sequenceNumber: 2, name: 'Lithium ion batteries packed with equipment', specification: '(including polymer)', packingInstruction: '966' }),
+      e({ sequenceNumber: 1, name: 'Lithium ion batteries contained in equipment', specification: '(including polymer)', packingInstructions: '967' }),
+      e({ sequenceNumber: 2, name: 'Lithium ion batteries packed with equipment', specification: '(including polymer)', packingInstructions: '966' }),
     ], 'ICAO')
     const [inEquip, packedWith] = groupVariants(adrRows, 'ADR')
 
     it('picks the one candidate whose name matches when the specification cannot decide', () => {
-      expect(matchVariant(inEquip!, icao)?.representative.packingInstruction).toBe('967')
-      expect(matchVariant(packedWith!, icao)?.representative.packingInstruction).toBe('966')
+      expect(matchVariant(inEquip!, icao)?.representative.packingInstructions).toBe('967')
+      expect(matchVariant(packedWith!, icao)?.representative.packingInstructions).toBe('966')
     })
 
     it('stays null when the names match several candidates or none', () => {
       const twins = groupVariants([
-        e({ sequenceNumber: 1, name: 'Lithium ion batteries contained in equipment', specification: 'x', packingInstruction: '1' }),
-        e({ sequenceNumber: 2, name: 'Lithium ion batteries contained in equipment', specification: 'x', packingInstruction: '2' }),
+        e({ sequenceNumber: 1, name: 'Lithium ion batteries contained in equipment', specification: 'x', packingInstructions: '1' }),
+        e({ sequenceNumber: 2, name: 'Lithium ion batteries contained in equipment', specification: 'x', packingInstructions: '2' }),
       ], 'ICAO')
       expect(matchVariant(inEquip!, twins)).toBeNull()
       const other = groupVariants([
-        e({ sequenceNumber: 1, name: 'Something else', specification: '(including polymer)', packingInstruction: '1' }),
-        e({ sequenceNumber: 2, name: 'Another one', specification: '(including polymer)', packingInstruction: '2' }),
+        e({ sequenceNumber: 1, name: 'Something else', specification: '(including polymer)', packingInstructions: '1' }),
+        e({ sequenceNumber: 2, name: 'Another one', specification: '(including polymer)', packingInstructions: '2' }),
       ], 'ICAO')
       expect(matchVariant(inEquip!, other)).toBeNull()
     })

@@ -22,3 +22,9 @@ export const SITE_STATS = [
   { value: '4', label: 'Regelwerke: ADR, RID, IMDG, ICAO' },
   { value: SITE_FACTS.specialProvisions, label: 'Sondervorschriften im Volltext' },
 ] as const
+
+/**
+ * Edition outlook (owner 2026-11-29): an effort and a plan, never a promise of being current and
+ * no date. Shown in the FAQ, near the data source and in `static/llms.txt` (a test pins all three).
+ */
+export const ADR_OUTLOOK = 'Wir bemühen uns, die Daten regelmäßig zu aktualisieren, und planen, die ADR-Ausgabe 2027 nach ihrem Erscheinen zu ergänzen; ein Anspruch darauf besteht nicht.'

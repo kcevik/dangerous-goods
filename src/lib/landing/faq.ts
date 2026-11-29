@@ -1,5 +1,5 @@
 import { planPrice } from '$lib/legalPages/facts'
-import { DATA_SOURCE_LABEL, SITE_FACTS } from './siteFacts'
+import { ADR_OUTLOOK, DATA_SOURCE_LABEL, SITE_FACTS } from './siteFacts'
 
 export interface FaqItem { question: string, answer: string }
 
@@ -42,6 +42,10 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Welche Datenbasis nutzt gefahrgut.org?',
     answer: `Datenbasis ist die ${DATA_SOURCE_LABEL} der Bundesanstalt für Materialforschung und -prüfung (BAM): ${SITE_FACTS.unNumbers} UN-Nummern mit ${SITE_FACTS.entries} Einträgen zu ADR 2025, RID 2025, IMDG Amdt. 42-24, ICAO 2025 und den UN-Modellvorschriften, dazu ${SITE_FACTS.specialProvisions} Sondervorschriften. ADN-Daten veröffentlicht die BAM nicht. Die Daten stehen unter der Datenlizenz Deutschland (dl-de/by-2-0); Änderungen gegenüber der Quelle werden gekennzeichnet.`,
+  },
+  {
+    question: 'Welche ADR-Ausgabe ist enthalten – und was ist mit ADR 2027?',
+    answer: `Enthalten ist das ADR 2025 (Datenbasis: ${DATA_SOURCE_LABEL}). ${ADR_OUTLOOK}`,
   },
   {
     question: 'Was kostet gefahrgut.org?',

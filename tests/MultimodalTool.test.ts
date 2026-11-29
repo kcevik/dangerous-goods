@@ -2,9 +2,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { fireEvent, render, screen } from '@testing-library/svelte'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import MultimodalTool from '$lib/multimodal/MultimodalTool.svelte'
 import { DEMO_DATA, DEMO_SVS, type Entry } from '$lib/multimodal/types'
+import { polyfillDialog } from './helpers/dialog'
 import { UN_1203, UN_1993 } from './fixtures/variant-rows'
 
 function stubSupabase(responses: Partial<Record<string, { data: unknown[] | null, error: unknown }>>) {
@@ -21,6 +22,8 @@ function stubSupabase(responses: Partial<Record<string, { data: unknown[] | null
 async function flush() {
   await new Promise(resolve => setTimeout(resolve, 0))
 }
+
+beforeAll(polyfillDialog)
 
 describe('MultimodalTool', () => {
   it('renders the demo data for UN 1203 with a DEMO badge and the substance as text, not a search box', () => {
@@ -302,5 +305,79 @@ describe('MultimodalTool — phone layout', () => {
     expect(value).toContain('max-sm:block')
     // long codes (segregation, stowage) must not push the table wider than the screen
     expect(value).toContain('wrap-anywhere')
+  })
+})
+
+describe('MultimodalTool packing-instruction chips', () => {
+  const withCodes = (codes: string) => {
+    const data = structuredClone(DEMO_DATA) as Record<string, Entry[]>
+    for (const mode of ['ADR', 'RID', 'IMDG', 'ICAO']) for (const e of data[mode] ?? []) e.packingInstructions = codes
+    return data
+  }
+  const props = (codes = 'P001, IBC02, R001, LP01, P110a') =>
+    ({ unNumber: '1203', initialData: withCodes(codes), supabase: stubSupabase({}).client })
+
+  it('ADR: main fields and non-P packing codes link into the ADR text, demo/other modes do not', () => {
+    render(MultimodalTool, { props: props() })
+    const hrefs = screen.getAllByRole('link').map((l) => decodeURIComponent(l.getAttribute('href') ?? ''))
+    for (const section of ['2.1.1.3', '1.1.3.6.3', '4.1.4.2', '4.1.4.1']) {
+      expect(hrefs.some((h) => h.endsWith(`?section=${section}`))).toBe(true)
+    }
+  })
+
+  it('ADR: a plain P-code is a 44 px button, everything else stays a plain chip', () => {
+    const { container } = render(MultimodalTool, { props: props() })
+    const btn = screen.getByRole('button', { name: 'Verpackungsanweisung P001 öffnen' })
+    expect(btn.className).toContain('min-h-11')
+    expect(btn.className).toContain('min-w-11')
+    expect(btn).toHaveTextContent('P001')
+    // the 44 px target must not stretch the row: negative margin keeps the chip's visual height,
+    // and the row aligns its items to the centre so plain chips are not pulled to 44 px
+    expect(btn.className).toContain('-my-3')
+    expect(btn.parentElement).toHaveClass('items-center')
+    // visible affordance: outlined chip with an arrow icon; plain chips have neither
+    // the visible chip is the inner span (slim); the button around it only provides the 44 px click area
+    const chip = btn.querySelector('span.badge')!
+    expect(chip.className).toContain('border-[#f97316]')
+    expect(chip.className).toContain('whitespace-nowrap')
+    expect(btn.querySelector('svg')).not.toBeNull()
+    expect(btn).toHaveAttribute('title', 'Verpackungsanweisung P001 öffnen')
+    for (const code of ['IBC02', 'R001', 'LP01', 'P110a']) {
+      expect(screen.queryByRole('button', { name: new RegExp(code) })).toBeNull()
+      expect(container).toHaveTextContent(code)
+    }
+  })
+
+  it('clicking the chip fetches that instruction and opens the popup', async () => {
+    const f = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ code: 'P001', title: 't', html: '<p>Text</p>', verified: true, bookSection: '4.1.4.1' }))))
+    vi.stubGlobal('fetch', f)
+    try {
+      render(MultimodalTool, { props: props() })
+      await fireEvent.click(screen.getByRole('button', { name: 'Verpackungsanweisung P001 öffnen' }))
+      await flush()
+      expect(f).toHaveBeenCalledWith('/verpackungsanweisung/P001')
+      expect(screen.getByRole('heading', { name: 'Verpackungsanweisung P001' })).toBeInTheDocument()
+    }
+    finally { vi.unstubAllGlobals() }
+  })
+
+  it('RID, IMDG and ICAO show plain chips only', async () => {
+    render(MultimodalTool, { props: props('P001, IBC02') })
+    for (const mode of [/RID/, /IMDG/, /ICAO/]) {
+      await fireEvent.click(screen.getByRole('tab', { name: mode }))
+      expect(screen.queryByRole('button', { name: /Verpackungsanweisung/ })).toBeNull()
+    }
+  })
+
+  it('demo (locked) mode: no buttons, no request', () => {
+    const f = vi.fn()
+    vi.stubGlobal('fetch', f)
+    try {
+      render(MultimodalTool, { props: { demo: true } })
+      expect(screen.queryByRole('button', { name: /Verpackungsanweisung/ })).toBeNull()
+      expect(document.querySelector('dialog')).toBeNull()
+      expect(f).not.toHaveBeenCalled()
+    }
+    finally { vi.unstubAllGlobals() }
   })
 })

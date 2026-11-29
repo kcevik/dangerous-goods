@@ -12,6 +12,8 @@
 - Umfang: 2.347 UN-Nummern, 16.730 Einträge — ADR 2025 (3.374), RID 2025 (3.350),
   IMDG Amdt. 42-24 (3.246), ICAO 2025 (3.528), UN-Modellvorschriften als Referenz (3.232);
   dazu 1.354 Sondervorschriften im Volltext (DE/EN/FR, soweit amtlich verfügbar)
+- Ausgabe: ADR 2025. Wir bemühen uns, die Daten regelmäßig zu aktualisieren, und planen, die
+  ADR-Ausgabe 2027 nach ihrem Erscheinen zu ergänzen; ein Anspruch darauf besteht nicht.
 - ADN (Binnenschifffahrt): nicht enthalten, die BAM veröffentlicht dafür keine Daten
 - Lizenz: Datenlizenz Deutschland — Namensnennung — Version 2.0 (dl-de/by-2-0);
   Änderungen gegenüber der Quelle werden gekennzeichnet

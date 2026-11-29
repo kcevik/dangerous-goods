@@ -49,7 +49,7 @@ Public: `/`, `/impressum`, `/datenschutz`, `/agb`, `/widerruf`, `/login`, `/regi
 `/auth/fehler`, `/logout`, `/healthz`. Login required (guard in `hooks.server.ts` →
 `/login?next=…`): `/dashboard`, `/suche`, `/un/:nummer`, `/un/:nummer/vergleich`, `/regelwerk/:mode` (only `adr`),
 `/konto` (account: password, billing address, subscription status, deletion — usable while locked),
-`/tools/1000-punkte` (F-02 calculator; active accounts only, locked ones see the upsell banner and no demo).
+`/tools/1000-punkte` (F-02 calculator; active accounts only, locked ones see the upsell banner and no demo), `/verpackungsanweisung/:code` (JSON endpoint behind the packing-instruction popup; active only, 401/403 before anything else, 60/min/IP, `private, no-store`).
 Planned (German, like the live ones): more tools under `/tools/…` (LQ/EQ), `/documents`, `/changes`, `/settings`.
 
 ## Commands
@@ -63,6 +63,8 @@ pnpm test                # vitest suite
 pnpm test:watch
 pnpm import:regulations  # import BAM CSVs + SV texts into Supabase (needs the service-role key)
 pnpm generate:demo       # regenerate DEMO_DATA/DEMO_SVS from the live tables (service-role key, read-only)
+pnpm build:packing       # book + csvbase/verpackungsgruppen/*.txt → data/packing-instructions/Pxxx.md + _report.json (verified, problems, sha256); local only
+pnpm import:packing      # data/packing-instructions → table packing_instructions (service-role key; owner's approval first; unverified rows get an empty body)
 pnpm deploy:test         # build image → ship over SSH → switch → /healthz → auto-rollback
 pnpm deploy:rollback     # back to the previous image
 python3 scripts/convert-book.py <pdf> <out.md>   # book PDF → viewer Markdown (needs `pip install pymupdf`; local only, see Key Rules)
@@ -116,11 +118,16 @@ src/
       rateLimit.ts, authValidation.ts, accountValidation.ts
 tests/                    # vitest (flat); helpers/, fixtures/, stubs/
 supabase/migrations/      # schema, SV languages, (retired waitlist), auth_and_entitlement,
-                          # harden_grants, launch_signups, account_page
+                          # harden_grants, launch_signups, account_page, packing_instructions (written 2026-11-29, NOT applied yet)
 supabase/templates/       # auth email templates (pasted into the dashboard)
 deploy/                   # compose.yaml, app.env.example, Caddyfile
-scripts/                  # import-regulations.ts, generate-demo-data.ts, convert-book.py (PDF → book Markdown), deploy.sh, remote-switch.sh (runs on the server)
-csvbase/                  # BAM TSV sources + the ADR book markdown — gitignored
+scripts/packing/           # extract.ts (book → one Markdown per P-instruction), verify.ts (machine check against the owner's .txt)
+scripts/                  # build-packing-instructions.ts, import-packing-instructions.ts, import-regulations.ts, generate-demo-data.ts, convert-book.py (PDF → book Markdown), deploy.sh, remote-switch.sh (runs on the server)
+src/lib/packing/        # code.ts (PACKING_CODE), copy.ts, packingInstruction.svelte.ts (state + cache), PackingDialog.svelte (popup)
+src/lib/disclaimer.ts     # INFO_DISCLAIMER — the one information-only disclaimer text
+data/packing-instructions/ # the 87 extracted .md files + _report.json (committed by the owner)
+static/book-images/       # the 126 figure PNGs of the converted ADR book (public by owner decision, see ADR book viewer)
+csvbase/                  # BAM TSV sources, the ADR book markdown, verpackungsgruppen/ (87 P-instruction .txt) — gitignored
 docs/                     # STATUS.md, README.md (index), schema doc, specs + plans, research/ (persona tests, synonym review)
 ```
 
@@ -131,6 +138,7 @@ docs/                     # STATUS.md, README.md (index), schema doc, specs + pl
 - Special provisions: `<LANG>_<MODE>_<code>.TXT` (D/E/F). ADR de+en+fr, RID/IMDG de+en, ICAO/UN en
   only; no Turkish (tr falls back to en). 1,354 provisions.
 - Yearly update: new BAM CSVs → `pnpm import:regulations` (`UNIQUE (un_number, sequence_number)` makes re-runs safe).
+- **Packing-instruction texts (P001–P912, ADR 4.1.4.1):** the BAM feed has only the codes. Pipeline: `pnpm build:packing` cuts one `.md` per instruction out of the converted book (`scripts/packing/extract.ts`), `verify.ts` checks each against the owner's independent `.txt` copies in `csvbase/verpackungsgruppen/` (words as multiset + order + structure: no "(Forts.)", rectangular tables, a column layout in the source needs a table in the extract, no run of 3+ quantity values in prose, cells of one row must have equal line counts; known limit: values swapped between rows of a real matrix table are not detected — only P208 has one, audited by hand) and writes `_report.json`. **Result 2026-11-29: 52 of 87 verified; the other 35 (incl. P001, P002, P010, P200, P003, P403, P620, P520) are link only** until the converter's table layout is repaired (open task). `pnpm import:packing` fills table `packing_instructions` (migration written, **not applied**; any DB change needs the owner's explicit approval). **Invariant: an unverified text never reaches a user** — report hash must match the file, `verified` strictly `true`, otherwise `body_md = ''` in the DB, `html: null` from the endpoint, `notAvailable` in the client (book link + disclaimer only). Codes without a row (P110b, P112a–c, P114a/b, P132a/b) stay plain text. Re-run build + import for every new book edition. `PACKING_CODE` exists in `src/lib/packing/code.ts` and `scripts/packing/extract.ts` (a test pins them equal). The popup opens from ADR chips on the UN page and the ADR comparison cells (never in demo/locked mode) and always shows `INFO_DISCLAIMER`.
 
 ## Database
 
@@ -141,6 +149,7 @@ docs/                     # STATUS.md, README.md (index), schema doc, specs + pl
 | `segregation_matrix`, `segregation_codes` | segregation data | |
 | `profiles` | id → auth.users, email, `activated_at` (NULL = locked) | |
 | `launch_signups` | pre-launch list: email, consent_version, consented_at, confirmed_at | |
+| `packing_instructions` | ADR P-instruction texts: `code` PK (`^P[0-9]{3}$`), title, `body_md`, `book_section`, `source`, `verified`; RLS `activated read`, no write for any API role; 87 rows (52 verified, the rest with empty body) once imported | 87 |
 | `billing_addresses` | one per user (PK `user_id` → auth.users, cascade): company?, names, street, postal_code, city, country (ISO-2), vat_id? | |
 
 - **RLS:** every regulation table has one policy `activated read` (`to authenticated using (is_activated())`).
@@ -184,7 +193,7 @@ Templates: `.env.example`, `deploy/app.env.example`, `.deploy.env.example`.
 - Static guards: migrations (`migration-*.test.ts`), email templates, deploy files (Dockerfile, compose, `.dockerignore`, deploy script), `tailwind-classes.test.ts` (utilities that compile to nothing).
 - Book tests use `tests/fixtures/adr-book-sample.md`; the real file (`csvbase/`) is gitignored, so real-file checks are never committed.
 - `<dialog>`: jsdom has no `showModal()`; `tests/helpers/dialog.ts` stands in. Responsive utilities used in `@apply` or classes are compiled by `tests/responsive-utilities.test.ts` / `tailwind-classes.test.ts`.
-- **Browser checks** (jsdom cannot see layout): drive Chromium with `playwright-core` from a script outside the repo (never add Playwright to `package.json`); check 320, 375, 768, 1024, 1280 px for horizontal scroll (`scrollWidth <= innerWidth`) and 44 px targets, and look at the screenshots. Use the `E2E_*` accounts read-only: never log out (it signs out every session of the shared account), never change the password or address except in a test that restores it. Login is limited to 10 per IP per 15 min, so save the storage state. Chromium may lack `libnspr4`/`libnss3`/`libasound2`: unpack the `.deb`s locally and set `LD_LIBRARY_PATH`. The 🌐 emoji renders as a box in headless Chromium (missing font, not an app bug).
+- **Browser checks** (jsdom cannot see layout): drive Chromium with `playwright-core` from a script outside the repo (never add Playwright to `package.json`); check 320, 375, 768, 1024, 1280 px for horizontal scroll (`scrollWidth <= innerWidth`) and 44 px targets, and look at the screenshots. Use the `E2E_*` accounts read-only: never log out (it signs out every session of the shared account), never change the password or address except in a test that restores it. Login is limited to 10 per IP per 15 min, so save the storage state. Chromium may lack `libnspr4`/`libnss3`/`libasound2`: `apt-get download` them (no root), `dpkg -x` into a scratch dir and set `LD_LIBRARY_PATH`. Never `pkill -f` a pattern that also occurs in your own command line (it kills the shell); free the port with `fuser -k 3100/tcp`. Touch-target sweep: measure every link/button/field at 375 px in the browser; `tests/touch-targets-t7.test.ts` pins the fixed classes. The 🌐 emoji renders as a box in headless Chromium (missing font, not an app bug).
 
 ## Coding Conventions
 
@@ -225,13 +234,14 @@ Templates: `.env.example`, `deploy/app.env.example`, `.deploy.env.example`.
   "Keine Angabe in der Quelle (BAM)" where only the feed lacks it (RID Kemler), "→" where another row carries it.
   ICAO "FORBIDDEN" (read from the PI columns — `icao_entries.prohibited` is BAM's N_VERBOT, 1 = permitted) is always
   a critical finding. IMDG/UN IBC instructions (col. 10) join the packing instructions. The landing mockup is computed from `DEMO_DATA`.
-- **1000-Punkte-Rechner (F-02, `lib/points/`):** rules per ADR 1.1.3.6 — BK 1 ×50, BK 2 ×3, BK 3 ×1, BK 4 ×0; footnote a) (multiplier 20, e.g. UN 1005) is read from `multiplier`; exempt only if the sum is **not more than** 1000 (1000 itself is exempt); any BK 0 or "BEFÖRDERUNG VERBOTEN" row means not exempt; empty uncleaned packagings count as BK 4 (BK 0 content stays 0); BK "-"/NULL means "bitte prüfen", never 0 points. Quantity units follow 1.1.3.6.3 (aerosols: mass without packaging). It never reads `adr_entries.prohibited`; it uses `transport_category` and `remark`. A failed lookup is an error, never 0 points. The result lists the duties that still apply, with paragraph references; links into the ADR viewer only where the book has that heading. Open expert questions (STATUS.md): the 333 limit for BK 2 alone, 8.6 tunnel rules, aerosol mass. Print view is the browser's print dialog (no Puppeteer, nothing stored).
+- **1000-Punkte-Rechner (F-02, `lib/points/`):** rules per ADR 1.1.3.6 — BK 1 ×50, BK 2 ×3, BK 3 ×1, BK 4 ×0; footnote a) (multiplier 20, e.g. UN 1005) is read from `multiplier`; exempt only if the sum is **not more than** 1000 (1000 itself is exempt); any BK 0 or "BEFÖRDERUNG VERBOTEN" row means not exempt; empty uncleaned packagings count as BK 4 (BK 0 content stays 0); BK "-"/NULL means "bitte prüfen", never 0 points. Quantity units follow 1.1.3.6.3 (aerosols: mass without packaging). It never reads `adr_entries.prohibited`; it uses `transport_category` and `remark`. A failed lookup is an error, never 0 points. The result lists the duties that still apply, with paragraph references; links into the ADR viewer only where the book has that heading. Open expert questions (STATUS.md): the 333 limit for BK 2 alone, 8.6 tunnel rules, aerosol mass. A unit that contradicts 1.1.3.6.3 where class and code leave no choice (class 1, class 2 with a known gas group) shows an amber note (`unitWarning`); it warns, it never blocks. Print view is the browser's print dialog (no Puppeteer, nothing stored).
 - **Stoffsuche:** `lib/search/` — `normalize.ts` (case/umlaut/ß/separator folding, `UN3373` → UN number, ILIKE
   patterns), `results.ts` (ranking + cards), `synonyms.ts` (curated trade names; owner-reviewed, every UN number checked
   by SQL, table in `docs/research/synonyms-review.md`). Synonym hits always come after official-name hits and are
   marked; mode badges come from a detail load of all rows (not from the rows whose name matched); the ICAO placeholder
   UN 9999 is excluded; a possibly cut list is flagged (`incomplete`) and never shown as complete. `/suche?q=` prefills
   and stays in sync via `replaceState`.
+- **Information-only disclaimer (owner, 2026-11-29):** everything that shows legal or regulatory texts we display from another source — packing-instruction popup, Rechtsgrundlagen page, Bußgeldkatalog, the ADR viewer — must say that we only display data, it is not legally binding, the source may have changed before our upload, we give no guarantee of correctness and it serves information purposes only. One shared constant, shown next to the content, with the data version/date. Draft wording (lawyer to check): „Nur zur Information: gefahrgut.org stellt diese Angaben lediglich dar. Sie sind kein rechtsverbindlicher Text und keine Rechtsberatung. Die Quellen können sich seit unserem Datenstand (<Version/Datum>) geändert haben. Wir bemühen uns, die Daten regelmäßig zu aktualisieren, und planen, die ADR-Ausgabe 2027 nach ihrem Erscheinen zu ergänzen; ein Anspruch darauf besteht nicht. Wir übernehmen keine Gewähr für Richtigkeit, Vollständigkeit und Aktualität. Maßgeblich ist immer die jeweils veröffentlichte Originalquelle." (An effort/plan statement is allowed; a promise of being current is not — keep it "bemühen"/"planen".) No "rechtssicher", no "immer aktuell", no "amtlich" for the BAM.
 - **Legal pages:** texts live in `lib/legalPages/*.ts`; operator and plan facts only in `LEGAL_FACTS`
   (`null` = unknown → `[[label]]` + draft banner + `noindex`; `false` = does not apply → block dropped). Bump
   `LEGAL_UPDATED` with every content change. The Datenschutzerklärung must change whenever a new service touches
@@ -250,5 +260,6 @@ Templates: `.env.example`, `deploy/app.env.example`, `.deploy.env.example`.
 - The owner commits everything — never stage, commit, or inspect git history.
 - Process: brainstorming → spec → plan → test-first implementation → autofixer → `pnpm check` → `pnpm build` + smoke test → update `docs/STATUS.md`.
 - Anything that touches the live Supabase project or a server needs the owner's explicit approval first.
+- **Deploying:** `pnpm deploy:test` needs Docker (WSL integration in Docker Desktop) and ships the working tree, uncommitted files included. The ADR book is **not** in the image: on the server it is `/var/lib/gefahrgut/ADR2025-konsolidiert.md`, bind-mounted read-only as `/data/adr.md`. A new book = `scp` to `/tmp`, `cp` over the file (`deploy` owns the file but cannot create files in that directory; `sudo` on the server needs a password, so do not use it), then `cd /opt/gefahrgut && docker compose restart`, then `/healthz`. Keep the previous book as `/opt/gefahrgut/ADR-before-<date>.md`. Book figures ship with the image (`static/book-images/`). Caddy config (`deploy/Caddyfile`) is copied by hand, not by the deploy script. State 2026-11-29: image `20261129-1202-6227dd2` and the converted book (3.9 MB) are live; the SEO Caddyfile changes are not.
 - **Persona tests** (`docs/research/<date>-persona-tests/`): build, run `node --env-file=.env build` on port 3100 with `ORIGIN=http://localhost:3100`, save storage states once for the active and the locked `E2E_*` account, then hand them to the persona agents (read-only, no logout, no form submits). Reports are simulated hypotheses, not customer data. Tasks from them live in `docs/STATUS.md`.
-- Variant matching (`matchVariant`) never guesses: two equally good candidates → "?". UN 3481 shows that identical PG and specification across modes still needs the name as tiebreaker (T2a); UN 1950 is truly ambiguous (ADR/RID 12, ICAO 17, IMDG 1 variants).
+- Variant matching (`matchVariant`) never guesses: two equally good candidates → "?". UN 3481 shows that identical PG and specification across modes still needs the name as tiebreaker — built: when specification cannot decide, exactly one name match (any language, normalised) picks the variant, else "?"; UN 1950 is truly ambiguous (ADR/RID 12, ICAO 17, IMDG 1 variants).

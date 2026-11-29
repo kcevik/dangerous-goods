@@ -1,0 +1,610 @@
+[
+  {
+    "code": "P001",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 5 (1/2 lines)",
+      "cells of unequal height: row 6 (1/1/3/3/3 lines)",
+      "cells of unequal height: row 7 (3/7/6/6/6 lines)"
+    ],
+    "sha256": "ff74ccf06034d023ccbf8525eca482c5d1cb9b3c5265f2d5fe4e6c2df8a3b110"
+  },
+  {
+    "code": "P002",
+    "verified": false,
+    "problems": [
+      "column layout in the source (46 lines) but no table in the extract"
+    ],
+    "sha256": "a16ce705263259cef8f230570fc847cae5f56e44cdef6e5bcf5f24f56c925bde"
+  },
+  {
+    "code": "P003",
+    "verified": false,
+    "problems": [
+      "token multiset differs: \"die\" only in .txt (+1), \"müssen\" only in .txt (+1), \"der\" only in .txt (+1), \"und\" only in .txt (+1), \"des\" only in .txt (+2), \"verwendet\" only in .txt (+1), \"werden\" only in .txt (+1), \"aus\" only in .txt (+2)"
+    ],
+    "sha256": "24f9ea64b3ee701768ef9d7826242964afbaf8a2568884d51a0ba3b4109cf545"
+  },
+  {
+    "code": "P004",
+    "verified": true,
+    "problems": [],
+    "sha256": "cfe60d42e90229eeb892018442aab5a8727cf80bc504329ecd9cd462da604e03"
+  },
+  {
+    "code": "P005",
+    "verified": true,
+    "problems": [],
+    "sha256": "8ae7763df4208673300604807c6f0ef54efc0c7ea353b41d382fb69818f6c8dc"
+  },
+  {
+    "code": "P006",
+    "verified": true,
+    "problems": [],
+    "sha256": "d427c359fd503072bae2b134a9c7ed95f34e9b49a43e7b7a976438bf51f618ba"
+  },
+  {
+    "code": "P010",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 5 (1/2 lines)",
+      "cells of unequal height: row 7 (2/5/4 lines)",
+      "cells of unequal height: row 8 (8/7 lines)"
+    ],
+    "sha256": "6f9a14cb431cda5bad3fd74036e23e02f0b33a53d43e220e4e0644c0ea6168ec"
+  },
+  {
+    "code": "P099",
+    "verified": true,
+    "problems": [],
+    "sha256": "605f75e40fcf19d2cb641f1f770376b88724c0f179dfb62169b3a2f83c43b08e"
+  },
+  {
+    "code": "P101",
+    "verified": true,
+    "problems": [],
+    "sha256": "2b2a8ddc627415656671489fe16cda57983b790b480b75b6755c736b6b435faf"
+  },
+  {
+    "code": "P111",
+    "verified": false,
+    "problems": [
+      "column layout in the source (10 lines) but no table in the extract"
+    ],
+    "sha256": "a9bd76734a6c452fbf96f2d09b95be0a1f7874c3b8832868ac2c774fe3cec0b4"
+  },
+  {
+    "code": "P113",
+    "verified": false,
+    "problems": [
+      "column layout in the source (10 lines) but no table in the extract"
+    ],
+    "sha256": "321c9877a9f423267a77c3e7770dd266506bddabb417eee3e96841c31de58793"
+  },
+  {
+    "code": "P115",
+    "verified": false,
+    "problems": [
+      "column layout in the source (8 lines) but no table in the extract"
+    ],
+    "sha256": "48dee930cebffce048140b8f09ce78803e34b694ddbfc2f585f4134d5e4735c2"
+  },
+  {
+    "code": "P116",
+    "verified": false,
+    "problems": [
+      "column layout in the source (15 lines) but no table in the extract"
+    ],
+    "sha256": "0177581a72e2c283660eef3b273e93b968e8ff0990071a7747b4768cc0ea235c"
+  },
+  {
+    "code": "P130",
+    "verified": false,
+    "problems": [
+      "column layout in the source (2 lines) but no table in the extract"
+    ],
+    "sha256": "8a361cb143a087ae4d1c8a06c4225fb7a27fb9536226bea9d97b6907549d89bc"
+  },
+  {
+    "code": "P131",
+    "verified": false,
+    "problems": [
+      "column layout in the source (10 lines) but no table in the extract"
+    ],
+    "sha256": "cea40a8f7403dc45b9e04ffa334d13af19b19f57a92c14a0272fed6d61ff3a85"
+  },
+  {
+    "code": "P133",
+    "verified": false,
+    "problems": [
+      "column layout in the source (11 lines) but no table in the extract"
+    ],
+    "sha256": "f2fc712db9f399be8e895005de19d16ee2c067a7a77580aaae209a02f9c5c520"
+  },
+  {
+    "code": "P134",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 6 (11/1/19 lines)"
+    ],
+    "sha256": "6f90ba183bb4e06fea295a253771bcfac494b54f529af8c9d410e336cdf88175"
+  },
+  {
+    "code": "P135",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 6 (11/1/19 lines)"
+    ],
+    "sha256": "b55aef88ba31577e9ea52f122667adea0f5b12331c1e0b96678b67783c36ade3"
+  },
+  {
+    "code": "P136",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 6 (9/1/18 lines)"
+    ],
+    "sha256": "3de3db16d9ef90101d9854988f5882c1cdc078182c255d02c7d6c32262e85e6e"
+  },
+  {
+    "code": "P137",
+    "verified": false,
+    "problems": [
+      "column layout in the source (11 lines) but no table in the extract"
+    ],
+    "sha256": "8e691ac934baae582fd3f4c56bb96baaa493383a22a28b812a9a688ce48c65f7"
+  },
+  {
+    "code": "P138",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 6 (2/1/18 lines)"
+    ],
+    "sha256": "2298aff6a68fe9af496f7ea32fd2da0535361ff32378b5e6e1d8b6ac824fe391"
+  },
+  {
+    "code": "P139",
+    "verified": false,
+    "problems": [
+      "column layout in the source (12 lines) but no table in the extract"
+    ],
+    "sha256": "ba659a9925a40f6b3d4928d670ee6010267c32932b9c478b5a1a313ec3d725ac"
+  },
+  {
+    "code": "P140",
+    "verified": false,
+    "problems": [
+      "column layout in the source (9 lines) but no table in the extract"
+    ],
+    "sha256": "27d1c5de2d336328dde88d4dd6ca753a3b1a247d68c0f5ad1af733a67c51f71f"
+  },
+  {
+    "code": "P141",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 6 (11/1/18 lines)"
+    ],
+    "sha256": "5fe72ee92cf5a58faf6cd3765ae1528337b0e636acaa4be251f9aa53bdf31946"
+  },
+  {
+    "code": "P142",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 6 (13/1/19 lines)"
+    ],
+    "sha256": "2a2a6305b8939f174c8be676575d4f4fd4ca8c967daf3bb0a98422d3043c9f50"
+  },
+  {
+    "code": "P143",
+    "verified": false,
+    "problems": [
+      "column layout in the source (15 lines) but no table in the extract"
+    ],
+    "sha256": "a3271b35b3a9f2ffe8b98c6acc1b67302491d046cf77484f3ef51cc42674bc60"
+  },
+  {
+    "code": "P144",
+    "verified": false,
+    "problems": [
+      "column layout in the source (8 lines) but no table in the extract"
+    ],
+    "sha256": "1919cc47295ba7ab94f2b278e302f26de62d3f54a0e005d8c26efe953080d89f"
+  },
+  {
+    "code": "P200",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 297 (1/2/2 lines)",
+      "cells of unequal height: row 298 (1/2/3 lines)",
+      "cells of unequal height: row 299 (1/1/3 lines)",
+      "token multiset differs: \"und\" only in .txt (+1), \"des\" only in book (+4), \"1\" only in book (+15), \"der\" only in book (+12), \"tabelle\" only in .txt (+4), \"2\" only in book (+95), \"lc50\" only in book (+10), \"zur\" only in book (+4)",
+      "token order differs in paragraph \"betriebsdruck ba §r &lt 31 xf 1 ...\""
+    ],
+    "sha256": "cad130386b86de4ac0741ba1c8363276ce7c37583dc08d1bcc71528e00215826"
+  },
+  {
+    "code": "P201",
+    "verified": true,
+    "problems": [],
+    "sha256": "1f6f9fbae1f083a25c59b0f87a24faa0ff6f24b65405cb5b89c45ffd0e0747a7"
+  },
+  {
+    "code": "P202",
+    "verified": true,
+    "problems": [],
+    "sha256": "af008ebbf331ee7597ace146629f3e60e5c6e42dbe8ee3864fef975e551522df"
+  },
+  {
+    "code": "P203",
+    "verified": true,
+    "problems": [],
+    "sha256": "ccb2b6c39bc2c3123be838fa6f6a01f4c082679abf4cf7dd91ff956888fb193a"
+  },
+  {
+    "code": "P204",
+    "verified": true,
+    "problems": [],
+    "sha256": "226c3b713ed546314e73fde035f89cc1d7e4044b4adc73fabdd5f66b05e2249d"
+  },
+  {
+    "code": "P205",
+    "verified": true,
+    "problems": [],
+    "sha256": "368967499cd3e05d59389822146faaebda10fac118c090eaecf6cdbec8d46c86"
+  },
+  {
+    "code": "P206",
+    "verified": true,
+    "problems": [],
+    "sha256": "b809d4e1db60965ba4bc211d8ad4afe6d0fcd4581cd307c1c5132e3f0b3a3ea8"
+  },
+  {
+    "code": "P207",
+    "verified": true,
+    "problems": [],
+    "sha256": "75e221b8cb9869d20a279439b6a3dead9adf81d136bd344ed9d76cd68c1c7e17"
+  },
+  {
+    "code": "P208",
+    "verified": true,
+    "problems": [],
+    "sha256": "74838979a797d9504be5cd84ef97ac700e9a6e589edb9f25da6d89855d413f30"
+  },
+  {
+    "code": "P209",
+    "verified": true,
+    "problems": [],
+    "sha256": "95cee64f11cb0845aeb4145e43997584ae2a927a4c464457183addefb6eba49e"
+  },
+  {
+    "code": "P300",
+    "verified": true,
+    "problems": [],
+    "sha256": "e6152ed5406ca2735abc6b434d26bee9c7e3c313d7dacfe03fd213c4cb6709ff"
+  },
+  {
+    "code": "P301",
+    "verified": true,
+    "problems": [],
+    "sha256": "5e9f3ecd1eb46b553bea05b5068f04b7b9eaa6506bc47a7a9c8d10bac91cafda"
+  },
+  {
+    "code": "P302",
+    "verified": true,
+    "problems": [],
+    "sha256": "4fee87e83b0400498f09dbf4821f6e82e9334b1988077858010bf9ca67bfb687"
+  },
+  {
+    "code": "P303",
+    "verified": true,
+    "problems": [],
+    "sha256": "c5a5158d7195e53ef48ffd61c72a3ed180c50f57970152dc7b518851c879a3e0"
+  },
+  {
+    "code": "P400",
+    "verified": true,
+    "problems": [],
+    "sha256": "dac017882b526fedaface30b0edb72964422915bc798a86ab5818c51767e61da"
+  },
+  {
+    "code": "P401",
+    "verified": true,
+    "problems": [],
+    "sha256": "a623a0e37e39d6ad1a5699e037bd891ee0beb5d1341c24c934e5cebf644a6a77"
+  },
+  {
+    "code": "P402",
+    "verified": true,
+    "problems": [],
+    "sha256": "ebeeca5f81dbc186b21e36844dfcea66678cdd09a976b04463550487eb0c7e6c"
+  },
+  {
+    "code": "P403",
+    "verified": false,
+    "problems": [
+      "column layout in the source (31 lines) but no table in the extract",
+      "token order differs in paragraph \"innenverpackungen müssen luftdicht aus einem anderen metall 1n1 ...\""
+    ],
+    "sha256": "a3653822480e7f03f6e8b38392bf19381e0624e246e25957732e621505b49468"
+  },
+  {
+    "code": "P404",
+    "verified": true,
+    "problems": [],
+    "sha256": "135d261ef994f356c5f304cf55c71c3895e39b301af894aefa5dd34f8d8ab43a"
+  },
+  {
+    "code": "P405",
+    "verified": true,
+    "problems": [],
+    "sha256": "b755d7966eec0b4773b61d40f32f7f87ae031509b418a88c5a36d4e8b00127bf"
+  },
+  {
+    "code": "P406",
+    "verified": true,
+    "problems": [],
+    "sha256": "508cf38c0dd6d40897698252f567f36f711b5626b3b29f802c53085bbe4220f1"
+  },
+  {
+    "code": "P407",
+    "verified": true,
+    "problems": [],
+    "sha256": "b4edffbc1100342217b8a66d52d37814e7fbe24f6dde9fba5b41c84c840d7f09"
+  },
+  {
+    "code": "P408",
+    "verified": true,
+    "problems": [],
+    "sha256": "ffde77cbb2e8de584aa5b21998e8dedd7542ad44c75a16811e064e2a337d8a70"
+  },
+  {
+    "code": "P409",
+    "verified": true,
+    "problems": [],
+    "sha256": "71fd7f98a1c3882416c4f6c0ff527070fb23e322634fa0d48a1f26586749224a"
+  },
+  {
+    "code": "P410",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 6 (1/1/2/2 lines)",
+      "cells of unequal height: row 7 (5/7/6/6 lines)",
+      "cells of unequal height: row 8 (12/10/10 lines)"
+    ],
+    "sha256": "1d497b9ed3078cf557b37052fc0982f15026e4d0c6c47381690f794bf16c7589"
+  },
+  {
+    "code": "P411",
+    "verified": true,
+    "problems": [],
+    "sha256": "977c20e18b91ccdeb1b5248d4cb1898962a6fd3191bf54eec1b72ce35dabc193"
+  },
+  {
+    "code": "P412",
+    "verified": true,
+    "problems": [],
+    "sha256": "7d249344b5d2f59c19febd4a84106dda626cd29501871eb49392f3d44ab0280c"
+  },
+  {
+    "code": "P500",
+    "verified": true,
+    "problems": [],
+    "sha256": "13a9d1363f970d138cb54c38e321d059a285badb71908185dcb6a04804301b60"
+  },
+  {
+    "code": "P501",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 6 (1/2/2 lines)",
+      "cells of unequal height: row 7 (7/2/2 lines)",
+      "cells of unequal height: row 9 (19/11 lines)"
+    ],
+    "sha256": "0211c7848873591fc0056d7e6b4f308e1fbe4852c97986cf7bf8b942e4089ba5"
+  },
+  {
+    "code": "P502",
+    "verified": false,
+    "problems": [
+      "column layout in the source (27 lines) but no table in the extract"
+    ],
+    "sha256": "6ba8eea953b62f9f789a99a4bb8acd9b35891fc76136a37a05a7e4ea7febe75e"
+  },
+  {
+    "code": "P503",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 7 (3/7/6 lines)",
+      "cells of unequal height: row 8 (12/10 lines)"
+    ],
+    "sha256": "9568f4c8e09cd5b6fe769013439a2253e83ba615b3678c4a2311f2df13f038ea"
+  },
+  {
+    "code": "P504",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 6 (11/4 lines)",
+      "cells of unequal height: row 8 (30/18 lines)"
+    ],
+    "sha256": "3ae804361e515e2d9340d50c7bb2d9cbbd47e5fcd6a40b3484b8424a1b2207b7"
+  },
+  {
+    "code": "P505",
+    "verified": false,
+    "problems": [
+      "column layout in the source (20 lines) but no table in the extract"
+    ],
+    "sha256": "fe7866712c2521d6a0bbd28140ee09a6094c8cc3efabb71d08f5790c4bde44b9"
+  },
+  {
+    "code": "P520",
+    "verified": false,
+    "problems": [
+      "flattened column matrix in prose (line 21)",
+      "flattened column matrix in prose (line 23)"
+    ],
+    "sha256": "365040a6702b59c3269a3606b3ef1933c56229c2c955ed984663346f8f60c784"
+  },
+  {
+    "code": "P600",
+    "verified": true,
+    "problems": [],
+    "sha256": "de26fec8e5e5b2158eedd5cad403902b1e94a5e6c2b509555ef4b33aac305736"
+  },
+  {
+    "code": "P601",
+    "verified": true,
+    "problems": [],
+    "sha256": "96ce2fcc0b90c066298fef9e8de88f0d17a73f9e6c8cca34b3be018314196659"
+  },
+  {
+    "code": "P602",
+    "verified": true,
+    "problems": [],
+    "sha256": "647626da15a70042fca5df7bdea184689ce29077921e6403a7c47526b6e31a4f"
+  },
+  {
+    "code": "P603",
+    "verified": true,
+    "problems": [],
+    "sha256": "3afd44a5576cb01365a0866c15ff926e998fabfe32ba1f2eea72c48bb7035a25"
+  },
+  {
+    "code": "P620",
+    "verified": false,
+    "problems": [
+      "token multiset differs: \"und\" only in .txt (+1), \"vorschriften\" only in .txt (+1), \"eine\" only in .txt (+1), \"der\" only in .txt (+1), \"enthalten\" only in .txt (+2), \"umverpackung\" only in .txt (+1), \"trockeneis\" only in .txt (+1), \"sein\" only in .txt (+1)"
+    ],
+    "sha256": "487fc2301f770a6e70c6d09b6d7ad23d8321a3eedb8a7f2e7e867c270417a6af"
+  },
+  {
+    "code": "P621",
+    "verified": true,
+    "problems": [],
+    "sha256": "49582673d299b9fd6d1468ac5f86eda66c5de52081c17ff2b565a54a9089c99b"
+  },
+  {
+    "code": "P622",
+    "verified": false,
+    "problems": [
+      "cells of unequal height: row 7 (2/2/18 lines)"
+    ],
+    "sha256": "e930fc3498cfb81e7b7480d716c3c250e9e5f95c717ffc49ada975c963333fbd"
+  },
+  {
+    "code": "P650",
+    "verified": true,
+    "problems": [],
+    "sha256": "3f11d5af33c4d4d43122e26d5a0cf8c7181e6262b72fa6584a91da4b3fd5e0df"
+  },
+  {
+    "code": "P800",
+    "verified": false,
+    "problems": [
+      "column layout in the source (15 lines) but no table in the extract"
+    ],
+    "sha256": "179af6aaf2b85e86981a5bd150b8894a533986c644e4e5452adf77cf7b46edce"
+  },
+  {
+    "code": "P801",
+    "verified": true,
+    "problems": [],
+    "sha256": "f08538e975a3e5a579ff14f042e01c798822fd1874215f73135f415efed8858f"
+  },
+  {
+    "code": "P802",
+    "verified": false,
+    "problems": [
+      "column layout in the source (6 lines) but no table in the extract"
+    ],
+    "sha256": "029115d2d5aec46532f3b9d22b1627cc4004c9d5329e3fd781795e15cf8a871c"
+  },
+  {
+    "code": "P803",
+    "verified": true,
+    "problems": [],
+    "sha256": "86318544bc15a845ff8cb9f7c756f7d5d46f36f8c0a8ce54bb48a419b49e8917"
+  },
+  {
+    "code": "P804",
+    "verified": true,
+    "problems": [],
+    "sha256": "5795484040ca1a0c8856975ef36172592216519df44886fa22b9e81275e5dfb4"
+  },
+  {
+    "code": "P900",
+    "verified": true,
+    "problems": [],
+    "sha256": "f16936a96359b96afc491c678493e8fecdd64fc7470caf371e61df7a3b2855a5"
+  },
+  {
+    "code": "P901",
+    "verified": true,
+    "problems": [],
+    "sha256": "8dae03c8f1ff699e9bb0a83ca271225be3645416e932839e7f13ebc5379a0ea8"
+  },
+  {
+    "code": "P902",
+    "verified": true,
+    "problems": [],
+    "sha256": "358d7e14ff39f79617552f3ceb491774cadb404bc2fdb2328de3488776b5aff2"
+  },
+  {
+    "code": "P903",
+    "verified": true,
+    "problems": [],
+    "sha256": "55885b6e900fd33f12f3b689f00adb0a63c9ba403968f5201a605c5b663bd0d8"
+  },
+  {
+    "code": "P904",
+    "verified": true,
+    "problems": [],
+    "sha256": "101aa3d58acdda22b5a8f2c7fa715c614cea8152c7f13ae5c5cd4e918d753f86"
+  },
+  {
+    "code": "P905",
+    "verified": true,
+    "problems": [],
+    "sha256": "75763ee38932893f015e77d87760a4a112d06977419dd68830297b5f694c7c6b"
+  },
+  {
+    "code": "P906",
+    "verified": true,
+    "problems": [],
+    "sha256": "34ade8cc229ec1eeb01f637814d70722732119bd3f0b16239bd3bd62fc7b26e0"
+  },
+  {
+    "code": "P907",
+    "verified": true,
+    "problems": [],
+    "sha256": "00adc212594626f79121b8c43badb917a618c08e1b5bdd449a6fdecccd070bb8"
+  },
+  {
+    "code": "P908",
+    "verified": true,
+    "problems": [],
+    "sha256": "359484e2ef190c47e6458b0bc2de0561318bba76a259470ed7b4997af03260fc"
+  },
+  {
+    "code": "P909",
+    "verified": true,
+    "problems": [],
+    "sha256": "c7ba85cd207875b05a3561e728cc6e374bc176a69e7a4ca1886bb67855426a40"
+  },
+  {
+    "code": "P910",
+    "verified": true,
+    "problems": [],
+    "sha256": "340db7e7ea90af018db355ea76a5d6e47ebe5a06aba99bea2852850fb9319d0a"
+  },
+  {
+    "code": "P911",
+    "verified": true,
+    "problems": [],
+    "sha256": "c2c9a85cc2176cdd639f1cfc88645d20300c7d84930afb1594dacd43ae8e4213"
+  },
+  {
+    "code": "P912",
+    "verified": true,
+    "problems": [],
+    "sha256": "59fa480aa0031b0cc9ffaa4df2f9ee5860b7d4c58484110890fef9a6fb6c8ef8"
+  }
+]

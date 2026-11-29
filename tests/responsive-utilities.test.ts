@@ -64,6 +64,12 @@ const RESPONSIVE_UTILITIES = [
   'sm:grid-cols-[7rem_minmax(0,1fr)_11rem]',
   'accent-orange-600',
   'text-[10px]',
+  // packing dialog
+  'max-sm:h-dvh',
+  'max-sm:max-h-none',
+  'max-sm:w-full',
+  'max-sm:max-w-none',
+  'max-sm:rounded-none',
 ]
 
 describe('responsive utilities compile to CSS', () => {
